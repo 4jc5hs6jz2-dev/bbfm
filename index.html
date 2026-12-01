@@ -285,6 +285,7 @@ const CONFIG = {
 };
 /* ============================================================ */
 const LIVE = /(\.github\.io|bbfm\.co\.uk|aicortex\.co\.uk|tenpercenthuman\.com)$/i.test(location.hostname);
+const DEMO = /[?&]demo\b/i.test(location.search) || /^#demo$/i.test(location.hash);
 const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
 const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const ICONS = {
@@ -333,12 +334,14 @@ $('#docs').innerHTML = DOCS.map(d => `
   </div>`).join('');
 $$('[data-to]').forEach(e => e.textContent = CONFIG.sendTo);
 if (!LIVE) $('#pv').hidden = false;
+if (DEMO) { const pv = $('#pv'); pv.hidden = false; pv.textContent = 'Demo: filled in with a sample contractor. Tap Continue on each step. ' + (LIVE ? 'Sign & send emails the sample pack to ' + CONFIG.sendTo + '.' : 'Nothing is sent from this view.'); }
 const today = new Date();
 const dateLong = today.toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'Europe/London' });
 $('#sigDate').textContent = dateLong;
 
 /* ---------- draft save / restore ---------- */
 function save() {
+  if (DEMO) return;
   try {
     const o = { bizType: S.bizType, trades: S.trades, conflict: S.conflict, agree: $('#agree').checked, docs: {} };
     TEXT_IDS.forEach(id => o[id] = $('#' + id).value);
@@ -355,7 +358,7 @@ function restore() {
   DOCS.forEach(d => { const x = o.docs && o.docs[d.key]; if (x) { S.docs[d.key].status = ['upload', 'later', 'na'].includes(x.status) ? x.status : ''; S.docs[d.key].note = x.note || ''; } });
   return true;
 }
-const had = restore();
+const had = DEMO ? false : restore();
 if (had) $('#start').textContent = 'Continue where you left off';
 
 /* ---------- small UI sync ---------- */
@@ -531,7 +534,7 @@ function show(n, backwards) {
     $('#next').textContent = n === 4 ? 'Sign & send' : 'Continue';
     $('#back').textContent = 'Back';
     if (n === 4) buildSummary();
-    if (n === 4) requestAnimationFrame(sizePad);
+    if (n === 4) requestAnimationFrame(() => { sizePad(); if (DEMO && !S.ink) demoSig(); });
   }
   window.scrollTo(0, 0);
   const h = n >= 1 && n <= 4 ? $('#h' + n) : null; if (h) h.focus({ preventScroll: true });
@@ -605,7 +608,7 @@ async function send() {
     if (LIVE) {
       veil(true, 'Sending to Blue Bridge…');
       const fd = new FormData();
-      fd.append('_subject', `Onboarding signed: ${d.company} (${later.length ? later.length + ' to follow' : 'all documents in'})`);
+      fd.append('_subject', (DEMO ? '[DEMO] ' : '') + `Onboarding signed: ${d.company} (${later.length ? later.length + ' to follow' : 'all documents in'})`);
       fd.append('_template', 'table'); fd.append('_captcha', 'false'); fd.append('_honey', '');
       fd.append('_autoresponse', `Thank you. Blue Bridge Facility Management has received your signed subcontractor agreement (ref ${R}).` + (later.length ? ` Still to send: ${later.map(x => x.title).join('; ')}. Please email these to ${CONFIG.laterTo} quoting ${R}. Payment is released once they are received.` : ' All documents were received.'));
       fd.append('Reference', R); fd.append('Company', d.company); fd.append('Business type', d.bizType); fd.append(d.regLabel, d.reg); fd.append('VAT', d.vat || 'Not registered');
@@ -631,7 +634,7 @@ async function send() {
 function finish(d, later) {
   const first = d.signName.split(/\s+/)[0];
   $('#doneTitle').textContent = 'Thank you, ' + first + '.';
-  $('#doneLead').textContent = LIVE ? 'Your signed agreement is with Blue Bridge.' : 'Preview complete. On the live link, the signed pack is emailed to ' + CONFIG.sendTo + '.';
+  $('#doneLead').textContent = DEMO && LIVE ? 'Demo sent. The signed sample pack is on its way to ' + CONFIG.sendTo + '.' : LIVE ? 'Your signed agreement is with Blue Bridge.' : 'Preview complete. On the live link, the signed pack is emailed to ' + CONFIG.sendTo + '.';
   $('#doneRef').textContent = 'Ref ' + d.ref;
   const o = $('#doneOut'); o.textContent = '';
   if (later.length) {
@@ -646,6 +649,46 @@ function finish(d, later) {
   try { localStorage.removeItem(KEY); } catch (e) {}
   show(5);
 }
+/* ---------- demo: a sample contractor, filled in ---------- */
+async function sampleImg(title, lines) {
+  const c = document.createElement('canvas'); c.width = 1240; c.height = 1754; const x = c.getContext('2d');
+  x.fillStyle = '#fff'; x.fillRect(0, 0, c.width, c.height);
+  x.fillStyle = '#070b2c'; x.fillRect(0, 0, c.width, 150);
+  x.fillStyle = '#d8b678'; x.font = 'bold 44px Helvetica, Arial, sans-serif'; x.fillText('SAMPLE DOCUMENT', 90, 95);
+  x.fillStyle = '#0b1030'; x.font = 'bold 56px Helvetica, Arial, sans-serif'; x.fillText(title, 90, 290);
+  x.font = '34px Helvetica, Arial, sans-serif'; x.fillStyle = '#3b4060';
+  lines.forEach((l, i) => x.fillText(l, 90, 400 + i * 62));
+  x.strokeStyle = '#d9dce6'; x.lineWidth = 3; for (let i = 0; i < 14; i++) { x.beginPath(); x.moveTo(90, 900 + i * 52); x.lineTo(1150, 900 + i * 52); x.stroke(); }
+  const blob = await new Promise(r => c.toBlob(r, 'image/jpeg', 0.8));
+  return { name: title.replace(/[^\w]+/g, '-') + '-SAMPLE.jpg', kind: 'image', mime: 'image/jpeg', bytes: new Uint8Array(await blob.arrayBuffer()), thumb: URL.createObjectURL(blob) };
+}
+function demoSig() {
+  const r = cv.getBoundingClientRect(); if (!r.width) return;
+  const w = r.width, h = r.height, b = h - 62;
+  ctx.beginPath(); ctx.moveTo(w * 0.12, b);
+  ctx.bezierCurveTo(w * 0.16, b - 70, w * 0.22, b - 70, w * 0.22, b - 8);
+  ctx.bezierCurveTo(w * 0.24, b + 10, w * 0.3, b - 55, w * 0.34, b - 20);
+  ctx.bezierCurveTo(w * 0.38, b + 12, w * 0.44, b - 60, w * 0.5, b - 14);
+  ctx.bezierCurveTo(w * 0.56, b + 18, w * 0.62, b - 45, w * 0.7, b - 6);
+  ctx.bezierCurveTo(w * 0.76, b + 8, w * 0.82, b - 30, w * 0.88, b - 18);
+  ctx.stroke();
+  S.ink = true; $('#sigPh').hidden = true;
+}
+async function demoFill() {
+  const v = { company: 'Northfield Fire & Joinery Ltd', reg: '14872210', vat: 'GB 392 1180 44', address: 'Unit 4, Brookside Trading Estate, Crawley RH10 9QA', areas: 'London, South East, Sussex', mobile: '07700 900412', email: CONFIG.sendTo, signName: 'Daniel Okafor', signPos: 'Director' };
+  Object.keys(v).forEach(k => $('#' + k).value = v[k]);
+  S.bizType = 'Limited company'; S.trades = ['Fire doors', 'Carpentry & joinery']; S.conflict = 'none';
+  $('#agree').checked = true; $('#declare').checked = true;
+  S.docs.ins = { status: 'upload', files: [await sampleImg('Certificate of Insurance', ['Public Liability: £5,000,000', 'Employers’ Liability: £10,000,000', 'Insured: Northfield Fire & Joinery Ltd', 'Valid to: 30 November 2027'])], note: '' };
+  S.docs.rtw = { status: 'upload', files: [], note: 'W7X 4KP 9ZQ' };
+  S.docs.hmrc = { status: 'later', files: [], note: '' };
+  S.docs.dp = { status: 'upload', files: [await sampleImg('Data Protection Policy', ['Northfield Fire & Joinery Ltd', 'UK GDPR and Data Protection Act 2018', 'Reviewed: November 2026'])], note: '' };
+  S.docs.ab = { status: 'later', files: [], note: '' };
+  S.docs.dbs = { status: 'na', files: [], note: '' };
+  syncChips(); syncDocs();
+  $('#start').textContent = 'Start the demo';
+}
+if (DEMO) demoFill();
 syncChips();
 }
 </script>
