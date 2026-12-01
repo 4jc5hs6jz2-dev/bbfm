@@ -1,0 +1,653 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>BBFM Subcontractor Onboarding</title>
+<meta name="theme-color" content="#070b2c">
+<meta name="robots" content="noindex">
+<link rel="icon" href="logo.png">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Marcellus&display=swap" rel="stylesheet">
+<style>
+/* VOICE: a concierge check-in — calm, premium, quick; never a council form.
+   IDEA: a Blue Bridge membership card — midnight navy, brushed gold, white paper for the signature.
+   PICTURE: the working step itself, one card at a time, under a navy bar with a gold progress line.
+   COLOUR+TYPE: BBFM navy #070b2c, gold #d8b678, white; Marcellus (the logo's lettering) for titles, Inter for the rest.
+   LAYOUT: one 580px column, sticky top bar and sticky action bar, steps slide in from the side. */
+:root{color-scheme:light dark;
+--navy:#070b2c;--navy2:#0f1543;--gold:#d8b678;--gold2:#b48d52;--goldhi:#f2dcae;
+--bg:light-dark(#ffffff,#050820);--ink:light-dark(#0b1030,#eef0f8);--mute:light-dark(#5b6079,#9ca2bd);
+--line:light-dark(#e2e4ec,#1d2350);--field:light-dark(#f3f4f8,#0c1137);--card:light-dark(#ffffff,#0a0f30);
+--sel:light-dark(#070b2c,#d8b678);--selink:light-dark(#ffffff,#070b2c);--ok:light-dark(#8a6420,#e6c98f);--okbg:light-dark(#fbf3e2,#2a2412);
+--warn:light-dark(#8a5a00,#f0c674);--err:light-dark(#b42318,#ff8a80)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+html{-webkit-text-size-adjust:100%;scroll-padding-top:88px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;overflow-x:clip;-webkit-font-smoothing:antialiased}
+h1,h2{font-family:Marcellus,"Cormorant Garamond",Georgia,serif;font-weight:400;letter-spacing:.005em;line-height:1.08;text-wrap:balance;margin:0}
+button{font:inherit;color:inherit;cursor:pointer}
+button:focus-visible,input:focus-visible,textarea:focus-visible,summary:focus-visible,label.drop:focus-within{outline:2.5px solid var(--gold);outline-offset:2px}
+.preview{position:relative;z-index:30;background:var(--goldhi);color:#3b2a06;font-size:13px;text-align:center;padding:7px 14px}
+/* welcome + done */
+.hero{min-height:100svh;background:radial-gradient(120% 70% at 50% -10%,#1b2368 0%,#0b1040 38%,#050820 75%);color:#fff;display:grid;place-items:center;padding:max(40px,env(safe-area-inset-top)) 22px max(28px,env(safe-area-inset-bottom));position:relative;overflow:hidden}
+.hero::after{content:"";position:absolute;inset:auto -20% -40% -20%;height:60%;background:radial-gradient(50% 50% at 50% 50%,rgba(216,182,120,.16),transparent 70%);pointer-events:none}
+.hero-in{width:min(560px,100%);text-align:center;position:relative;z-index:1}
+.seal{width:124px;height:124px;border-radius:50%;margin:0 auto 26px;box-shadow:0 0 0 1px rgba(216,182,120,.45),0 0 0 9px rgba(216,182,120,.07),0 18px 50px rgba(0,0,0,.55)}
+.hero h1{font-size:clamp(36px,8vw,52px);color:#fff}
+.hero .lead{color:#c6cae0;font-size:17px;max-width:30em;margin:14px auto 26px}
+.facts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:0 0 30px;padding:0;list-style:none}
+.facts li{border:1px solid rgba(216,182,120,.28);border-radius:14px;padding:14px 8px;font-size:13.5px;color:#e4e6f2;background:rgba(255,255,255,.03)}
+.facts svg{display:block;margin:0 auto 6px;width:22px;height:22px;stroke:var(--gold)}
+.fine{font-size:13px;color:#9097b8;margin-top:18px}
+.fine b{color:#c6cae0;font-weight:500}
+.gold{appearance:none;border:0;border-radius:14px;min-height:56px;padding:0 28px;font-weight:600;font-size:17px;color:#070b2c;background:linear-gradient(135deg,#f3dca8 0%,#d8b678 45%,#b48d52 100%);box-shadow:0 10px 30px rgba(184,141,82,.28),inset 0 1px 0 rgba(255,255,255,.55);transition:transform .15s,box-shadow .15s}
+.gold:active{transform:translateY(1px)}
+.gold[disabled]{opacity:.55;cursor:wait}
+.hero .gold{width:100%;max-width:360px}
+/* flow */
+.top{position:sticky;top:0;z-index:20;background:var(--navy);color:#fff;padding:max(10px,env(safe-area-inset-top)) max(5vw,16px) 0}
+.top-in{max-width:580px;margin:0 auto;display:flex;align-items:center;gap:12px;height:52px}
+.top img{width:34px;height:34px;border-radius:50%}
+.top b{font-weight:600;font-size:15px}
+.top span{margin-left:auto;font-size:13px;color:#b9bed8}
+.prog{height:3px;background:rgba(255,255,255,.1);margin:0 calc(-1*max(5vw,16px))}
+.prog i{display:block;height:100%;width:25%;background:linear-gradient(90deg,#b48d52,#f2dcae);transition:width .45s cubic-bezier(.2,.8,.2,1)}
+main{max-width:calc(580px + 2 * max(5vw, 16px));margin:0 auto;padding:26px max(5vw,16px) 140px}
+.step{display:none}
+.step.on{display:block;animation:in .38s cubic-bezier(.2,.8,.2,1)}
+.step.on.back{animation-name:inb}
+@keyframes in{from{opacity:0;transform:translateX(28px)}to{opacity:1;transform:none}}
+@keyframes inb{from{opacity:0;transform:translateX(-28px)}to{opacity:1;transform:none}}
+.step h2{font-size:clamp(32px,7vw,42px)}
+.sub{color:var(--mute);margin:8px 0 24px}
+.f{margin:0 0 18px}
+.f>label,.lbl{display:block;font-weight:600;font-size:14.5px;margin:0 0 7px}
+.f small,.hint{display:block;color:var(--mute);font-size:13.5px;margin-top:6px}
+.opt{font-weight:400;color:var(--mute)}
+input[type=text],input[type=email],input[type=tel],textarea{width:100%;font:inherit;font-size:16px;color:var(--ink);background:var(--field);border:1.5px solid transparent;border-radius:12px;padding:14px 15px;min-height:52px;transition:border-color .15s,background .15s}
+textarea{resize:vertical;min-height:84px}
+input:focus,textarea:focus{outline:none;border-color:var(--gold);background:var(--bg)}
+.row2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{border:1.5px solid var(--line);background:var(--card);border-radius:999px;min-height:44px;padding:9px 16px;font-size:15px;font-weight:500;transition:background .15s,border-color .15s,color .15s}
+.chip[aria-pressed=true]{background:var(--sel);border-color:var(--sel);color:var(--selink)}
+.err-msg{display:none;color:var(--err);font-size:13.5px;margin-top:6px;font-weight:500}
+.bad .err-msg{display:block}
+.bad input,.bad textarea{border-color:var(--err)}
+.bad .chips .chip,.bad .seg{border-color:var(--err)}
+/* clauses */
+.clauses{border-top:1px solid var(--line);margin:0 0 22px}
+details{border-bottom:1px solid var(--line)}
+summary{list-style:none;display:flex;gap:12px;align-items:center;padding:15px 2px;cursor:pointer;font-weight:600;font-size:15.5px;min-height:56px}
+summary::-webkit-details-marker{display:none}
+summary .n{font-family:Marcellus,serif;color:var(--gold2);font-size:15px;width:24px;flex:none;font-weight:400}
+summary::after{content:"";margin-left:auto;flex:none;width:9px;height:9px;border-right:2px solid var(--mute);border-bottom:2px solid var(--mute);transform:rotate(45deg);transition:transform .2s}
+details[open] summary::after{transform:rotate(-135deg)}
+details p{margin:0 0 16px 36px;color:var(--mute);font-size:15px}
+.choice{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}
+.choice button{border:1.5px solid var(--line);background:var(--card);border-radius:14px;padding:15px 14px;text-align:left;font-weight:600;min-height:60px}
+.choice button small{display:block;font-weight:400;color:var(--mute);font-size:13px;margin-top:2px}
+.choice button[aria-pressed=true]{border-color:var(--sel);box-shadow:inset 0 0 0 1.5px var(--sel)}
+.f>label.tick{display:flex;font-weight:500;font-size:15px;margin:0}
+.tick{display:flex;gap:13px;align-items:flex-start;border:1.5px solid var(--line);border-radius:14px;padding:15px;cursor:pointer;background:var(--card)}
+.tick input{appearance:none;flex:none;width:24px;height:24px;border-radius:7px;border:2px solid var(--mute);margin:1px 0 0;display:grid;place-items:center;background:var(--bg)}
+.tick input:checked{background:var(--sel);border-color:var(--sel)}
+.tick input:checked::after{content:"";width:6px;height:11px;border:solid var(--selink);border-width:0 2.5px 2.5px 0;transform:rotate(45deg) translate(-1px,-1px)}
+.tick span{font-size:15px}
+.tick span small{display:block;color:var(--mute);font-size:13.5px;margin-top:4px}
+.bad .tick{border-color:var(--err)}
+/* documents */
+.count{display:flex;align-items:center;gap:10px;margin:-8px 0 18px;font-size:14px;color:var(--mute)}
+.count b{color:var(--ink)}
+.bar2{flex:1;height:6px;border-radius:9px;background:var(--field);overflow:hidden}
+.bar2 i{display:block;height:100%;background:linear-gradient(90deg,#b48d52,#f2dcae);width:0;transition:width .35s}
+.doc{border:1.5px solid var(--line);border-radius:18px;padding:16px;margin:0 0 12px;background:var(--card);transition:border-color .2s}
+.doc.done{border-color:color-mix(in srgb,var(--gold) 70%,transparent)}
+.doc-h{display:flex;gap:12px;align-items:flex-start}
+.ic{flex:none;width:42px;height:42px;border-radius:12px;background:var(--navy);display:grid;place-items:center}
+.ic svg{width:21px;height:21px;stroke:var(--gold);fill:none;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.doc-h b{display:block;font-size:15.5px;line-height:1.3}
+.doc-h small{display:block;color:var(--mute);font-size:13.5px;margin-top:3px;line-height:1.4}
+.badge{margin-left:auto;flex:none;font-size:12px;font-weight:600;border-radius:999px;padding:4px 10px;background:var(--field);color:var(--mute);white-space:nowrap}
+.badge.ok{background:var(--okbg);color:var(--ok)}
+.badge.later{color:var(--warn)}
+.seg{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:4px;background:var(--field);border:1.5px solid transparent;border-radius:12px;padding:4px;margin-top:14px}
+.seg button{border:0;background:transparent;border-radius:9px;min-height:42px;font-size:14px;font-weight:600;color:var(--mute);padding:4px 6px}
+.seg button[aria-pressed=true]{background:var(--sel);color:var(--selink);box-shadow:0 2px 8px rgba(7,11,44,.18)}
+.up{margin-top:12px}
+label.drop{display:flex;align-items:center;justify-content:center;gap:10px;border:1.5px dashed color-mix(in srgb,var(--gold2) 65%,transparent);border-radius:12px;min-height:58px;padding:12px;font-weight:600;font-size:15px;color:var(--ink);cursor:pointer;background:color-mix(in srgb,var(--gold) 6%,transparent)}
+label.drop svg{width:20px;height:20px;stroke:var(--gold2);fill:none;stroke-width:2;stroke-linecap:round}
+label.drop input{position:absolute;opacity:0;width:1px;height:1px}
+.files{list-style:none;margin:10px 0 0;padding:0;display:grid;gap:8px}
+.files li{display:flex;align-items:center;gap:10px;background:var(--field);border-radius:10px;padding:8px 8px 8px 10px;font-size:14px}
+.files img,.files .pdf{width:36px;height:36px;border-radius:6px;object-fit:cover;flex:none;background:var(--navy);display:grid;place-items:center;color:var(--gold);font-size:10px;font-weight:700}
+.files .nm{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.files .sz{color:var(--mute);font-size:12.5px;white-space:nowrap}
+.files button{border:0;background:transparent;width:36px;height:36px;border-radius:8px;font-size:20px;line-height:1;color:var(--mute)}
+.code{margin-top:10px}
+.note{border-radius:14px;padding:14px 16px;background:var(--okbg);color:var(--ink);font-size:14.5px;margin:16px 0 6px;border:1px solid color-mix(in srgb,var(--gold) 45%,transparent)}
+.note b{color:var(--ok)}
+/* sign */
+.sum{border:1.5px solid var(--line);border-radius:18px;padding:6px 16px;margin:0 0 22px;background:var(--card)}
+.sum div{display:flex;justify-content:space-between;gap:14px;padding:11px 0;border-bottom:1px solid var(--line);font-size:14.5px}
+.sum div:last-child{border:0}
+.sum dt{color:var(--mute);flex:none}
+.sum dd{margin:0;text-align:right;font-weight:600;overflow-wrap:anywhere}
+.paper{position:relative;background:#fff;border-radius:16px;border:1.5px solid var(--line);height:190px;touch-action:none;overflow:hidden;box-shadow:0 1px 0 rgba(7,11,44,.04)}
+.paper canvas{position:absolute;inset:0;width:100%;height:100%;cursor:crosshair}
+.paper .base{position:absolute;left:22px;right:22px;bottom:44px;border-top:1.5px solid #d9dce6;pointer-events:none}
+.paper .x{position:absolute;left:22px;bottom:50px;color:#b48d52;font-family:Marcellus,serif;font-size:22px;pointer-events:none}
+.paper .ph{position:absolute;inset:0;display:grid;place-items:center;color:#a3a8bd;font-size:15px;pointer-events:none;padding-bottom:30px}
+.paper .clr{position:absolute;right:10px;top:10px;border:0;background:#f1f2f6;color:#3b4060;border-radius:9px;min-height:36px;padding:0 12px;font-size:13.5px;font-weight:600}
+.paper .dt{position:absolute;right:22px;bottom:16px;color:#8a8fa6;font-size:13px;pointer-events:none}
+.bad .paper{border-color:var(--err)}
+/* action bar */
+.act{position:fixed;left:0;right:0;bottom:0;z-index:20;background:color-mix(in srgb,var(--bg) 92%,transparent);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border-top:1px solid var(--line);padding:12px max(5vw,16px) max(12px,env(safe-area-inset-bottom))}
+.act-in{max-width:580px;margin:0 auto;display:flex;gap:10px}
+.ghost{border:1.5px solid var(--line);background:var(--card);border-radius:14px;min-height:56px;padding:0 20px;font-weight:600}
+.act .gold{flex:1}
+.fail{display:none;border-radius:14px;padding:14px 16px;margin:18px 0 0;background:color-mix(in srgb,var(--err) 10%,transparent);color:var(--ink);font-size:14.5px;border:1px solid color-mix(in srgb,var(--err) 40%,transparent)}
+.fail.on{display:block}
+/* sending overlay */
+.veil{position:fixed;inset:0;z-index:40;background:rgba(5,8,32,.86);backdrop-filter:blur(6px);display:none;place-items:center;color:#fff;text-align:center;padding:24px}
+.veil.on{display:grid}
+.spin{width:54px;height:54px;border-radius:50%;border:3px solid rgba(216,182,120,.2);border-top-color:var(--gold);margin:0 auto 18px;animation:sp 1s linear infinite}
+@keyframes sp{to{transform:rotate(360deg)}}
+.veil p{margin:0;font-size:16px;color:#d9dcec}
+/* done */
+.check{width:92px;height:92px;margin:0 auto 24px}
+.check circle{stroke:rgba(216,182,120,.35)}
+.check path{stroke:var(--gold);stroke-dasharray:60;stroke-dashoffset:60;animation:dr .7s .2s ease-out forwards}
+@keyframes dr{to{stroke-dashoffset:0}}
+.ref{display:inline-block;border:1px solid rgba(216,182,120,.4);border-radius:999px;padding:6px 14px;font-size:13.5px;color:#f2dcae;margin:4px 0 22px;letter-spacing:.02em}
+.out{text-align:left;background:rgba(255,255,255,.05);border:1px solid rgba(216,182,120,.25);border-radius:16px;padding:16px 18px;margin:0 0 22px;color:#e4e6f2;font-size:15px}
+.out ul{margin:8px 0 10px;padding-left:20px}
+.out a,.hero a{color:#f2dcae}
+.dl{display:none}
+@media(max-width:600px){.facts{grid-template-columns:1fr;text-align:left}.facts li{display:flex;align-items:center;gap:12px;padding:12px 14px}.facts svg{margin:0}
+.row2{grid-template-columns:1fr}.choice{grid-template-columns:1fr}.seg button{font-size:13.5px}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}.check path{stroke-dashoffset:0}}
+</style>
+</head>
+<body>
+<div class="preview" id="pv" hidden>Preview — this view doesn’t send. The live link emails the signed pack to <b data-to></b>.</div>
+
+<section class="hero" id="welcome">
+  <div class="hero-in">
+    <img class="seal" src="logo.png" alt="Blue Bridge Facility Management">
+    <h1>Subcontractor onboarding</h1>
+    <p class="lead">Join the Blue Bridge supply chain in four short steps: your details, the agreement, your documents, your signature.</p>
+    <ul class="facts">
+      <li><svg viewBox="0 0 24 24" fill="none" stroke-width="1.7" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>About 5 minutes</li>
+      <li><svg viewBox="0 0 24 24" fill="none" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 18c3-1 4-9 7-9s1 7 4 7 3-3 5-3"/><path d="M3 21h18"/></svg>Sign on your phone</li>
+      <li><svg viewBox="0 0 24 24" fill="none" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 16V4m0 0l-4 4m4-4l4 4"/><path d="M4 16v3a1 1 0 001 1h14a1 1 0 001-1v-3"/></svg>Upload now or send later</li>
+    </ul>
+    <button class="gold" id="start">Start</button>
+    <p class="fine">Have your insurance certificate and photo ID to hand.<br>Progress is saved on this device.</p>
+    <p class="fine"><b>Blue Bridge Facility Management Ltd</b> · Co. No. 15333475</p>
+  </div>
+</section>
+
+<div id="flow" hidden>
+  <header class="top">
+    <div class="top-in"><img src="logo.png" alt=""><b>Onboarding</b><span id="stepTxt">Step 1 of 4</span></div>
+    <div class="prog"><i id="prog"></i></div>
+  </header>
+  <main>
+    <!-- STEP 1 -->
+    <section class="step" data-step="1" aria-labelledby="h1">
+      <h2 id="h1" tabindex="-1">Your business</h2>
+      <p class="sub">Who we’re onboarding, and how to reach you.</p>
+      <div class="f" data-f="company"><label for="company">Legal or trading name</label><input type="text" id="company" autocomplete="organization" placeholder="e.g. Northfield Joinery Ltd"><div class="err-msg">Enter your business name</div></div>
+      <div class="f" data-f="bizType"><span class="lbl" id="btl">Business type</span><div class="chips" role="group" aria-labelledby="btl" id="bizType"></div><div class="err-msg">Choose one</div></div>
+      <div class="row2">
+        <div class="f" data-f="reg"><label for="reg" id="regLbl">Company number</label><input type="text" id="reg" autocomplete="off" autocapitalize="characters"><div class="err-msg">Required</div></div>
+        <div class="f"><label for="vat">VAT number <span class="opt">(if registered)</span></label><input type="text" id="vat" autocomplete="off" autocapitalize="characters"></div>
+      </div>
+      <div class="f" data-f="address"><label for="address">Business address</label><textarea id="address" rows="2" autocomplete="street-address"></textarea><div class="err-msg">Enter your business address</div></div>
+      <div class="f" data-f="trades"><span class="lbl" id="trl">Your trades</span><div class="chips" role="group" aria-labelledby="trl" id="trades"></div><input type="text" id="otherTrade" placeholder="Other trade" hidden style="margin-top:10px"><div class="err-msg">Choose at least one trade</div></div>
+      <div class="f" data-f="areas"><label for="areas">Areas you cover</label><input type="text" id="areas" placeholder="e.g. London, South East, Kent"><div class="err-msg">Tell us where you work</div></div>
+      <div class="row2">
+        <div class="f" data-f="mobile"><label for="mobile">Mobile</label><input type="tel" id="mobile" autocomplete="tel" inputmode="tel"><div class="err-msg">Enter a valid mobile number</div></div>
+        <div class="f" data-f="email"><label for="email">Email</label><input type="email" id="email" autocomplete="email" inputmode="email"><div class="err-msg">Enter a valid email</div></div>
+      </div>
+    </section>
+
+    <!-- STEP 2 -->
+    <section class="step" data-step="2" aria-labelledby="h2">
+      <h2 id="h2" tabindex="-1">The agreement</h2>
+      <p class="sub">Eight clauses. Tap any one to read it in full.</p>
+      <div class="clauses" id="clauses"></div>
+      <div class="f" data-f="conflict"><span class="lbl">Any conflict of interest? <span class="opt">(clause 06)</span></span>
+        <div class="choice" id="conflict">
+          <button type="button" data-v="none" aria-pressed="false">None to declare<small>No links to BBFM, Clearsprings or their staff</small></button>
+          <button type="button" data-v="disclose" aria-pressed="false">Yes, I need to disclose<small>Tell us briefly below</small></button>
+        </div>
+        <textarea id="conflictText" rows="3" placeholder="Who, and what the connection is" hidden style="margin-top:10px"></textarea>
+        <div class="err-msg" id="conflictErr">Choose one</div>
+      </div>
+      <div class="f" data-f="agree"><label class="tick"><input type="checkbox" id="agree"><span>I have read and agree to clauses 01–08 on behalf of the business.</span></label><div class="err-msg">Please confirm to continue</div></div>
+    </section>
+
+    <!-- STEP 3 -->
+    <section class="step" data-step="3" aria-labelledby="h3">
+      <h2 id="h3" tabindex="-1">Your documents</h2>
+      <p class="sub">Upload what you have now. Anything else can follow.</p>
+      <div class="count"><b id="cnt">0 of 6</b> ready<div class="bar2"><i id="cntBar"></i></div></div>
+      <div id="docs"></div>
+      <div class="note" id="payNote" hidden><b>Sending some later?</b> That’s fine. Payment is released only once every document is in, and Right to Work and insurance are needed before your first job.</div>
+      <div class="f" data-f="docs" style="margin:0"><div class="err-msg">Choose an option for each document, and add a file where you picked Upload now</div></div>
+    </section>
+
+    <!-- STEP 4 -->
+    <section class="step" data-step="4" aria-labelledby="h4">
+      <h2 id="h4" tabindex="-1">Sign</h2>
+      <p class="sub">Check the summary, then sign with your finger.</p>
+      <dl class="sum" id="sum"></dl>
+      <div class="note" id="payNote2" hidden style="margin:-6px 0 22px"></div>
+      <div class="f" data-f="signName"><label for="signName">Your full name</label><input type="text" id="signName" autocomplete="name"><div class="err-msg">Enter your full name</div></div>
+      <div class="f" data-f="signPos"><label for="signPos">Position</label><div class="chips" id="posChips" style="margin-bottom:10px"></div><input type="text" id="signPos" autocomplete="organization-title" placeholder="e.g. Director"><div class="err-msg">Enter your position</div></div>
+      <div class="f" data-f="sig"><span class="lbl">Signature</span>
+        <div class="paper" id="paper"><canvas id="sig" aria-label="Signature pad"></canvas><span class="base"></span><span class="x">×</span><span class="ph" id="sigPh">Sign here</span><button type="button" class="clr" id="sigClr">Clear</button><span class="dt" id="sigDate"></span></div>
+        <div class="err-msg">Please sign above</div></div>
+      <div class="f" data-f="declare"><label class="tick"><input type="checkbox" id="declare"><span>I confirm I’m authorised to sign for the business and that everything I’ve provided is accurate and current.<small>We’ll tell BBFM within 5 working days of any change, including insurance expiry, Right to Work or DBS status, HMRC default or a conflict of interest. This electronic signature has the same effect as a handwritten one.</small></span></label><div class="err-msg">Please confirm to sign</div></div>
+      <div class="fail" id="fail"></div>
+    </section>
+  </main>
+  <div class="act"><div class="act-in"><button type="button" class="ghost" id="back">Back</button><button type="button" class="gold" id="next">Continue</button></div></div>
+</div>
+
+<section class="hero" id="done" hidden>
+  <div class="hero-in">
+    <svg class="check" viewBox="0 0 92 92" fill="none" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><circle cx="46" cy="46" r="44"/><path d="M29 47l12 12 23-25"/></svg>
+    <h1 id="doneTitle">Thank you</h1>
+    <p class="lead" id="doneLead">Your signed agreement is with Blue Bridge.</p>
+    <span class="ref" id="doneRef"></span>
+    <div class="out" id="doneOut" hidden></div>
+    <button class="gold dl" id="dl">Download your signed copy</button>
+    <p class="fine"><b>Blue Bridge Facility Management Ltd</b> · 020 8800 5111 · www.bbfm.co.uk</p>
+  </div>
+</section>
+
+<div class="veil" id="veil" role="status" aria-live="polite"><div><div class="spin"></div><p id="veilTxt">Preparing your signed agreement…</p></div></div>
+
+<script src="pack.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf-lib/1.17.1/pdf-lib.min.js" defer></script>
+<script>
+{
+/* ======== SETTINGS — change the email addresses here ======== */
+const CONFIG = {
+  sendTo: 'barry@glassproperty.co',   // where every signed pack is emailed
+  laterTo: 'barry@glassproperty.co',  // where contractors send documents marked "Send later"
+  maxMB: 9                            // total size that can go in one email
+};
+/* ============================================================ */
+const LIVE = /(\.github\.io|bbfm\.co\.uk|aicortex\.co\.uk|tenpercenthuman\.com)$/i.test(location.hostname);
+const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
+const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const ICONS = {
+  shield: '<path d="M12 3l7 3v5c0 5-3.5 8.5-7 10-3.5-1.5-7-5-7-10V6z"/><path d="M9 12l2 2 4-4"/>',
+  id: '<rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="9" cy="11" r="2.2"/><path d="M5.8 16c.6-1.6 1.8-2.4 3.2-2.4s2.6.8 3.2 2.4M14 10h4M14 13.5h3"/>',
+  hmrc: '<path d="M6 3h9l4 4v14H6z"/><path d="M15 3v4h4M9 12h7M9 15.5h7M9 8.5h3"/>',
+  lock: '<rect x="5" y="10.5" width="14" height="10" rx="2"/><path d="M8 10.5V8a4 4 0 018 0v2.5M12 14.5v2.5"/>',
+  scale: '<path d="M12 4v16M7 20h10M5 7h14M5 7l-3 6a3 3 0 006 0zM19 7l-3 6a3 3 0 006 0z"/>',
+  badge: '<circle cx="12" cy="9" r="5.5"/><path d="M9 14l-1.5 7L12 19l4.5 2L15 14"/><path d="M10 9l1.5 1.5L14.5 8"/>'
+};
+const DOCS = [
+  { key: 'ins', icon: 'shield', title: 'Public & Employers’ Liability insurance', pdfTitle: 'Public & Employers’ Liability Insurance Certs', hint: 'Public Liability min £5m. Employers’ Liability min £10m if you employ staff.' },
+  { key: 'rtw', icon: 'id', title: 'Right to Work', pdfTitle: 'Right to Work (Passport / eVisa Share Code)', hint: 'Passport photo page, or your Home Office eVisa share code.', code: true },
+  { key: 'hmrc', icon: 'hmrc', title: 'HMRC, UTR, CIS & VAT', pdfTitle: 'HMRC / UTR / CIS / VAT Compliance Evidence', hint: 'CIS verification, UTR letter or VAT certificate.' },
+  { key: 'dp', icon: 'lock', title: 'Data protection policy', pdfTitle: 'Data Protection & Privacy Policy', hint: 'Your data protection or privacy policy.' },
+  { key: 'ab', icon: 'scale', title: 'Anti-bribery, anti-fraud & anti-tax evasion policy', pdfTitle: 'Anti-Bribery / Anti-Fraud / Anti-Tax Evasion Policy', hint: 'One combined policy is fine.' },
+  { key: 'dbs', icon: 'badge', title: 'Enhanced DBS & trade certificates', pdfTitle: 'Enhanced DBS & Trade Certs (Gas Safe / NICEIC)', hint: 'Enhanced DBS, plus Gas Safe or NICEIC if your trade needs it.', na: true }
+];
+const BIZ = ['Limited company', 'Sole trader', 'Partnership'];
+const TRADES = ['Fire doors', 'Carpentry & joinery', 'Plumbing', 'Heating & gas', 'Electrical', 'Roofing', 'Painting & decorating', 'Plastering', 'Flooring', 'Glazing', 'Locksmith', 'Pest control', 'Cleaning', 'General maintenance', 'Other'];
+const POS = ['Director', 'Owner', 'Partner', 'Manager'];
+const TEXT_IDS = ['company', 'reg', 'vat', 'address', 'otherTrade', 'areas', 'mobile', 'email', 'conflictText', 'signName', 'signPos'];
+const KEY = 'bbfm-onboarding-v1';
+
+const S = { step: 0, bizType: '', trades: [], conflict: '', docs: {}, ink: false, pack: null };
+DOCS.forEach(d => S.docs[d.key] = { status: '', files: [], note: '' });
+
+/* ---------- render static pieces ---------- */
+$('#bizType').innerHTML = BIZ.map(b => `<button type="button" class="chip" data-v="${esc(b)}" aria-pressed="false">${esc(b)}</button>`).join('');
+$('#trades').innerHTML = TRADES.map(b => `<button type="button" class="chip" data-v="${esc(b)}" aria-pressed="false">${esc(b)}</button>`).join('');
+$('#posChips').innerHTML = POS.map(b => `<button type="button" class="chip" data-v="${esc(b)}" aria-pressed="false">${esc(b)}</button>`).join('');
+$('#clauses').innerHTML = BBFMPack.CLAUSES.map(c => `<details><summary><span class="n">${c[0]}</span>${esc(c[1])}</summary><p>${esc(c[2])}</p></details>`).join('');
+$('#docs').innerHTML = DOCS.map(d => `
+  <div class="doc" data-k="${d.key}">
+    <div class="doc-h"><span class="ic"><svg viewBox="0 0 24 24">${ICONS[d.icon]}</svg></span><div><b>${esc(d.title)}</b><small>${esc(d.hint)}</small></div><span class="badge">Choose</span></div>
+    <div class="seg" role="group" aria-label="${esc(d.title)}">
+      <button type="button" data-v="upload" aria-pressed="false">Upload now</button>
+      <button type="button" data-v="later" aria-pressed="false">Send later</button>
+      ${d.na ? '<button type="button" data-v="na" aria-pressed="false">Not needed</button>' : ''}
+    </div>
+    <div class="up" hidden>
+      <label class="drop"><input type="file" multiple accept="image/*,application/pdf"><svg viewBox="0 0 24 24"><path d="M12 16V5m0 0l-4 4m4-4l4 4M5 19h14"/></svg>Add a photo or PDF</label>
+      <ul class="files"></ul>
+      ${d.code ? '<input type="text" class="code" placeholder="Or enter your eVisa share code" autocapitalize="characters" autocomplete="off">' : ''}
+    </div>
+  </div>`).join('');
+$$('[data-to]').forEach(e => e.textContent = CONFIG.sendTo);
+if (!LIVE) $('#pv').hidden = false;
+const today = new Date();
+const dateLong = today.toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'Europe/London' });
+$('#sigDate').textContent = dateLong;
+
+/* ---------- draft save / restore ---------- */
+function save() {
+  try {
+    const o = { bizType: S.bizType, trades: S.trades, conflict: S.conflict, agree: $('#agree').checked, docs: {} };
+    TEXT_IDS.forEach(id => o[id] = $('#' + id).value);
+    DOCS.forEach(d => o.docs[d.key] = { status: S.docs[d.key].status, note: S.docs[d.key].note });
+    localStorage.setItem(KEY, JSON.stringify(o));
+  } catch (e) {}
+}
+function restore() {
+  let o; try { o = JSON.parse(localStorage.getItem(KEY) || 'null'); } catch (e) {}
+  if (!o) return false;
+  TEXT_IDS.forEach(id => { if (typeof o[id] === 'string') $('#' + id).value = o[id]; });
+  S.bizType = o.bizType || ''; S.trades = Array.isArray(o.trades) ? o.trades.filter(t => TRADES.includes(t)) : []; S.conflict = o.conflict || '';
+  $('#agree').checked = !!o.agree;
+  DOCS.forEach(d => { const x = o.docs && o.docs[d.key]; if (x) { S.docs[d.key].status = ['upload', 'later', 'na'].includes(x.status) ? x.status : ''; S.docs[d.key].note = x.note || ''; } });
+  return true;
+}
+const had = restore();
+if (had) $('#start').textContent = 'Continue where you left off';
+
+/* ---------- small UI sync ---------- */
+function syncChips() {
+  $$('#bizType .chip').forEach(b => b.setAttribute('aria-pressed', b.dataset.v === S.bizType));
+  $$('#trades .chip').forEach(b => b.setAttribute('aria-pressed', S.trades.includes(b.dataset.v)));
+  $('#otherTrade').hidden = !S.trades.includes('Other');
+  $$('#posChips .chip').forEach(b => b.setAttribute('aria-pressed', b.dataset.v === $('#signPos').value));
+  const lbl = S.bizType === 'Limited company' ? 'Company number' : S.bizType === 'Partnership' ? 'Partnership UTR' : S.bizType === 'Sole trader' ? 'UTR number' : 'Company number or UTR';
+  $('#regLbl').textContent = lbl;
+  $('#reg').setAttribute('inputmode', S.bizType && S.bizType !== 'Limited company' ? 'numeric' : 'text');
+  $$('#conflict button').forEach(b => b.setAttribute('aria-pressed', b.dataset.v === S.conflict));
+  $('#conflictText').hidden = S.conflict !== 'disclose';
+}
+function fmtSize(n) { return n > 1048576 ? (n / 1048576).toFixed(1) + ' MB' : Math.max(1, Math.round(n / 1024)) + ' KB'; }
+function docReady(k) { const x = S.docs[k]; return x.status === 'later' || x.status === 'na' || (x.status === 'upload' && (x.files.length > 0 || (k === 'rtw' && x.note.trim().length >= 6))); }
+function syncDocs() {
+  let ready = 0;
+  DOCS.forEach(d => {
+    const x = S.docs[d.key], el = $(`.doc[data-k="${d.key}"]`), up = $('.up', el), bd = $('.badge', el);
+    $$('.seg button', el).forEach(b => b.setAttribute('aria-pressed', b.dataset.v === x.status));
+    up.hidden = x.status !== 'upload';
+    const ok = docReady(d.key); if (ok) ready++;
+    el.classList.toggle('done', ok);
+    bd.className = 'badge' + (x.status === 'upload' && ok ? ' ok' : x.status === 'later' ? ' later' : '');
+    bd.textContent = x.status === 'upload' ? (ok ? 'Added' : 'Add file') : x.status === 'later' ? 'Later' : x.status === 'na' ? 'Not needed' : 'Choose';
+    const ul = $('.files', el); ul.textContent = '';
+    x.files.forEach((f, i) => {
+      const li = document.createElement('li');
+      if (f.thumb) { const im = document.createElement('img'); im.src = f.thumb; im.alt = ''; li.append(im); }
+      else { const p = document.createElement('span'); p.className = 'pdf'; p.textContent = f.kind === 'pdf' ? 'PDF' : 'FILE'; li.append(p); }
+      const nm = document.createElement('span'); nm.className = 'nm'; nm.textContent = f.name;
+      const sz = document.createElement('span'); sz.className = 'sz'; sz.textContent = fmtSize(f.bytes.length);
+      const rm = document.createElement('button'); rm.type = 'button'; rm.setAttribute('aria-label', 'Remove ' + f.name); rm.textContent = '×';
+      rm.onclick = () => { x.files.splice(i, 1); syncDocs(); };
+      li.append(nm, sz, rm); ul.append(li);
+    });
+    const code = $('.code', el); if (code && code.value !== x.note) code.value = x.note;
+  });
+  $('#cnt').textContent = ready + ' of ' + DOCS.length;
+  $('#cntBar').style.width = (ready / DOCS.length * 100) + '%';
+  $('#payNote').hidden = !DOCS.some(d => S.docs[d.key].status === 'later');
+  save();
+}
+
+/* ---------- events ---------- */
+$('#bizType').addEventListener('click', e => { const b = e.target.closest('.chip'); if (!b) return; S.bizType = b.dataset.v; syncChips(); clearErr('bizType'); save(); });
+$('#trades').addEventListener('click', e => { const b = e.target.closest('.chip'); if (!b) return; const v = b.dataset.v; S.trades = S.trades.includes(v) ? S.trades.filter(t => t !== v) : [...S.trades, v]; syncChips(); clearErr('trades'); save(); if (v === 'Other' && S.trades.includes('Other')) $('#otherTrade').focus(); });
+$('#posChips').addEventListener('click', e => { const b = e.target.closest('.chip'); if (!b) return; $('#signPos').value = b.dataset.v; syncChips(); clearErr('signPos'); save(); });
+$('#conflict').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; S.conflict = b.dataset.v; syncChips(); clearErr('conflict'); save(); if (S.conflict === 'disclose') $('#conflictText').focus(); });
+TEXT_IDS.forEach(id => $('#' + id).addEventListener('input', () => { clearErr(id); if (id === 'signPos') syncChips(); save(); }));
+$('#agree').addEventListener('change', () => { clearErr('agree'); save(); });
+$('#declare').addEventListener('change', () => clearErr('declare'));
+$('#docs').addEventListener('click', e => {
+  const b = e.target.closest('.seg button'); if (!b) return;
+  const k = b.closest('.doc').dataset.k; S.docs[k].status = b.dataset.v; clearErr('docs'); syncDocs();
+  if (b.dataset.v === 'upload' && !S.docs[k].files.length) { const lab = $(`.doc[data-k="${k}"] label.drop`); lab && lab.scrollIntoView({ block: 'nearest', behavior: 'smooth' }); }
+});
+$('#docs').addEventListener('input', e => { if (e.target.classList.contains('code')) { const k = e.target.closest('.doc').dataset.k; S.docs[k].note = e.target.value.trim(); clearErr('docs'); const el = e.target.closest('.doc'); const ok = docReady(k); el.classList.toggle('done', ok); const bd = $('.badge', el); bd.className = 'badge' + (ok ? ' ok' : ''); bd.textContent = ok ? 'Added' : 'Add file'; let r = DOCS.filter(d => docReady(d.key)).length; $('#cnt').textContent = r + ' of ' + DOCS.length; $('#cntBar').style.width = (r / DOCS.length * 100) + '%'; save(); } });
+$('#docs').addEventListener('change', async e => {
+  if (e.target.type !== 'file') return;
+  const k = e.target.closest('.doc').dataset.k, list = [...e.target.files]; e.target.value = '';
+  for (const f of list) {
+    try { const r = await prep(f); if (r) S.docs[k].files.push(r); }
+    catch (err) { flash(e.target.closest('.doc'), err.message || 'That file could not be read.'); }
+  }
+  clearErr('docs'); syncDocs();
+});
+function flash(el, msg) { let m = $('.ferr', el); if (!m) { m = document.createElement('div'); m.className = 'ferr err-msg'; m.style.display = 'block'; $('.up', el).append(m); } m.textContent = msg; setTimeout(() => m.remove(), 6000); }
+
+/* ---------- file preparation: photos are resized, PDFs kept ---------- */
+async function prep(file) {
+  const isPdf = file.type === 'application/pdf' || /\.pdf$/i.test(file.name);
+  if (isPdf) {
+    if (file.size > 8 * 1048576) throw new Error(`${file.name} is over 8 MB. Choose a smaller copy, or switch this item to Send later.`);
+    return { name: file.name, kind: 'pdf', mime: 'application/pdf', bytes: new Uint8Array(await file.arrayBuffer()) };
+  }
+  if (file.type.startsWith('image/')) {
+    try {
+      const bmp = await createImageBitmap(file, { imageOrientation: 'from-image' });
+      const max = 1800, s = Math.min(1, max / Math.max(bmp.width, bmp.height));
+      const cv = document.createElement('canvas'); cv.width = Math.round(bmp.width * s); cv.height = Math.round(bmp.height * s);
+      const cx = cv.getContext('2d'); cx.fillStyle = '#fff'; cx.fillRect(0, 0, cv.width, cv.height); cx.drawImage(bmp, 0, 0, cv.width, cv.height);
+      const blob = await new Promise(r => cv.toBlob(r, 'image/jpeg', 0.8));
+      const name = file.name.replace(/\.[^.]+$/, '') + '.jpg';
+      return { name, kind: 'image', mime: 'image/jpeg', bytes: new Uint8Array(await blob.arrayBuffer()), thumb: URL.createObjectURL(blob) };
+    } catch (e) {
+      if (file.size > 8 * 1048576) throw new Error(`${file.name} is too large. Please take a new photo or upload a PDF.`);
+      return { name: file.name, kind: 'raw', mime: file.type || 'application/octet-stream', bytes: new Uint8Array(await file.arrayBuffer()) };
+    }
+  }
+  throw new Error(`${file.name} isn’t a photo or PDF.`);
+}
+
+/* ---------- signature pad ---------- */
+const cv = $('#sig'), ctx = cv.getContext('2d'); let drawing = false, last = null, mid = null;
+function sizePad() {
+  const r = cv.getBoundingClientRect(); if (!r.width) return;
+  const dpr = Math.max(1, Math.min(3, window.devicePixelRatio || 1));
+  const keep = S.ink ? cv.toDataURL() : null;
+  cv.width = Math.round(r.width * dpr); cv.height = Math.round(r.height * dpr);
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0); ctx.lineCap = 'round'; ctx.lineJoin = 'round'; ctx.strokeStyle = '#0b1440'; ctx.lineWidth = 2.6;
+  if (keep) { const im = new Image(); im.onload = () => ctx.drawImage(im, 0, 0, r.width, r.height); im.src = keep; }
+}
+const pt = e => { const r = cv.getBoundingClientRect(); return { x: e.clientX - r.left, y: e.clientY - r.top }; };
+cv.addEventListener('pointerdown', e => { e.preventDefault(); cv.setPointerCapture(e.pointerId); drawing = true; last = mid = pt(e); ctx.beginPath(); ctx.arc(last.x, last.y, 1.2, 0, Math.PI * 2); ctx.fillStyle = '#0b1440'; ctx.fill(); });
+cv.addEventListener('pointermove', e => {
+  if (!drawing) return; e.preventDefault();
+  const p = pt(e), m = { x: (last.x + p.x) / 2, y: (last.y + p.y) / 2 };
+  ctx.beginPath(); ctx.moveTo(mid.x, mid.y); ctx.quadraticCurveTo(last.x, last.y, m.x, m.y); ctx.stroke();
+  last = p; mid = m;
+  if (!S.ink) { S.ink = true; $('#sigPh').hidden = true; clearErr('sig'); }
+});
+['pointerup', 'pointercancel', 'pointerleave'].forEach(t => cv.addEventListener(t, () => { drawing = false; }));
+$('#sigClr').onclick = () => { ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.clearRect(0, 0, cv.width, cv.height); ctx.restore(); S.ink = false; $('#sigPh').hidden = false; };
+const ro = new ResizeObserver(sizePad); ro.observe(cv);
+async function sigPng() {
+  const w = cv.width, h = cv.height, data = ctx.getImageData(0, 0, w, h).data;
+  let x0 = w, y0 = h, x1 = 0, y1 = 0;
+  for (let y = 0; y < h; y += 2) for (let x = 0; x < w; x += 2) if (data[(y * w + x) * 4 + 3] > 20) { if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y; }
+  if (x1 <= x0) return null;
+  const pad = 10; x0 = Math.max(0, x0 - pad); y0 = Math.max(0, y0 - pad); x1 = Math.min(w, x1 + pad); y1 = Math.min(h, y1 + pad);
+  const o = document.createElement('canvas'); o.width = x1 - x0; o.height = y1 - y0;
+  o.getContext('2d').drawImage(cv, x0, y0, o.width, o.height, 0, 0, o.width, o.height);
+  const blob = await new Promise(r => o.toBlob(r, 'image/png'));
+  return new Uint8Array(await blob.arrayBuffer());
+}
+
+/* ---------- validation ---------- */
+function setErr(f, on) { const el = $(`[data-f="${f}"]`); if (el) el.classList.toggle('bad', on); return !on; }
+function clearErr(f) { setErr(f, false); }
+const val = id => $('#' + id).value.trim();
+function check(step) {
+  const r = [];
+  if (step === 1) {
+    r.push(setErr('company', val('company').length < 2));
+    r.push(setErr('bizType', !S.bizType));
+    r.push(setErr('reg', val('reg').replace(/\s/g, '').length < 5));
+    r.push(setErr('address', val('address').length < 6));
+    r.push(setErr('trades', !S.trades.length || (S.trades.includes('Other') && !val('otherTrade'))));
+    r.push(setErr('areas', val('areas').length < 2));
+    r.push(setErr('mobile', val('mobile').replace(/\D/g, '').length < 10));
+    r.push(setErr('email', !/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(val('email'))));
+  }
+  if (step === 2) {
+    $('#conflictErr').textContent = S.conflict === 'disclose' ? 'Tell us briefly what the connection is' : 'Choose one';
+    r.push(setErr('conflict', !S.conflict || (S.conflict === 'disclose' && val('conflictText').length < 5)));
+    r.push(setErr('agree', !$('#agree').checked));
+  }
+  if (step === 3) r.push(setErr('docs', !DOCS.every(d => docReady(d.key))));
+  if (step === 4) {
+    r.push(setErr('signName', val('signName').split(/\s+/).filter(Boolean).length < 2));
+    r.push(setErr('signPos', val('signPos').length < 2));
+    r.push(setErr('sig', !S.ink));
+    r.push(setErr('declare', !$('#declare').checked));
+  }
+  const ok = r.every(Boolean);
+  if (!ok) { const first = $(`.step[data-step="${step}"] .bad`); first && first.scrollIntoView({ block: 'center', behavior: 'smooth' }); }
+  if (step === 3 && !ok) { const d = DOCS.find(d => !docReady(d.key)); d && $(`.doc[data-k="${d.key}"]`).scrollIntoView({ block: 'center', behavior: 'smooth' }); }
+  return ok;
+}
+
+/* ---------- navigation ---------- */
+function trades() { return S.trades.map(t => t === 'Other' ? (val('otherTrade') || 'Other') : t).join(', '); }
+function regLabel() { return S.bizType === 'Limited company' ? 'Company no.' : S.bizType === 'Partnership' ? 'Partnership UTR' : 'UTR'; }
+function show(n, backwards) {
+  S.step = n;
+  $('#welcome').hidden = n !== 0; $('#flow').hidden = n < 1 || n > 4; $('#done').hidden = n !== 5;
+  if (n >= 1 && n <= 4) {
+    $$('.step').forEach(s => { const on = +s.dataset.step === n; s.classList.toggle('on', on); s.classList.toggle('back', on && !!backwards); });
+    $('#stepTxt').textContent = 'Step ' + n + ' of 4';
+    $('#prog').style.width = (n * 25) + '%';
+    $('#next').textContent = n === 4 ? 'Sign & send' : 'Continue';
+    $('#back').textContent = 'Back';
+    if (n === 4) buildSummary();
+    if (n === 4) requestAnimationFrame(sizePad);
+  }
+  window.scrollTo(0, 0);
+  const h = n >= 1 && n <= 4 ? $('#h' + n) : null; if (h) h.focus({ preventScroll: true });
+}
+function buildSummary() {
+  const rows = [['Business', val('company')], [regLabel(), val('reg')], ['Trades', trades()], ['Areas', val('areas')]];
+  const got = DOCS.filter(d => S.docs[d.key].status === 'upload').length, later = DOCS.filter(d => S.docs[d.key].status === 'later');
+  rows.push(['Documents', got + ' uploaded' + (later.length ? ' · ' + later.length + ' to follow' : '')]);
+  const dl = $('#sum'); dl.textContent = '';
+  rows.forEach(r => { const w = document.createElement('div'), t = document.createElement('dt'), d = document.createElement('dd'); t.textContent = r[0]; d.textContent = r[1]; w.append(t, d); dl.append(w); });
+  const pn = $('#payNote2');
+  pn.hidden = !later.length;
+  if (later.length) { pn.textContent = ''; const b = document.createElement('b'); b.textContent = 'To follow: '; pn.append(b, document.createTextNode(later.map(d => d.title).join(', ') + '. Payment is released once these are received.')); }
+}
+$('#start').onclick = () => { syncChips(); syncDocs(); show(1); };
+$('#back').onclick = () => show(S.step - 1, true);
+$('#next').onclick = () => { if (!check(S.step)) return; if (S.step < 4) show(S.step + 1); else send(); };
+window.addEventListener('resize', () => { if (S.step === 4) sizePad(); });
+
+/* ---------- build + send ---------- */
+function ref() {
+  const a = new Uint8Array(4); (crypto.getRandomValues ? crypto.getRandomValues(a) : a.forEach((_, i) => a[i] = Math.random() * 255));
+  const abc = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+  const y = today.toLocaleDateString('en-GB', { timeZone: 'Europe/London', year: '2-digit', month: '2-digit', day: '2-digit' }).split('/').reverse().join('');
+  return 'BBFM-SC-' + y + '-' + [...a].map(n => abc[n % abc.length]).join('');
+}
+function device() {
+  const u = navigator.userAgent;
+  const os = /iPhone/.test(u) ? 'iPhone' : /iPad/.test(u) ? 'iPad' : /Android/.test(u) ? 'Android' : /Windows/.test(u) ? 'Windows' : /Mac OS X/.test(u) ? 'Mac' : 'Other';
+  const br = /Edg\//.test(u) ? 'Edge' : /CriOS|Chrome\//.test(u) ? 'Chrome' : /FxiOS|Firefox\//.test(u) ? 'Firefox' : /Safari\//.test(u) ? 'Safari' : 'Browser';
+  return os + ' · ' + br;
+}
+const veil = (on, t) => { $('#veil').classList.toggle('on', on); if (t) $('#veilTxt').textContent = t; };
+async function waitLib() {
+  for (let i = 0; i < 40 && !window.PDFLib; i++) await new Promise(r => setTimeout(r, 100));
+  if (!window.PDFLib && !document.getElementById('pdfLocal')) { const sc = document.createElement('script'); sc.id = 'pdfLocal'; sc.src = 'https://cdn.jsdelivr.net/npm/pdf-lib@1.17.1/dist/pdf-lib.min.js'; document.head.append(sc); }
+  for (let i = 0; i < 100 && !window.PDFLib; i++) await new Promise(r => setTimeout(r, 100)); if (!window.PDFLib) throw new Error('The signing tool didn’t load. Check your connection and try again.'); }
+async function logoBytes() {
+  try { const r = await fetch('logo.png'); if (r.ok) return new Uint8Array(await r.arrayBuffer()); } catch (e) {}
+  const im = $('.seal'); const c = document.createElement('canvas'); c.width = im.naturalWidth || 256; c.height = im.naturalHeight || 256;
+  c.getContext('2d').drawImage(im, 0, 0, c.width, c.height);
+  const blob = await new Promise(r => c.toBlob(r, 'image/png')); return new Uint8Array(await blob.arrayBuffer());
+}
+const safe = s => s.replace(/[^\w\- ]+/g, '').trim().replace(/\s+/g, ' ').slice(0, 60) || 'Subcontractor';
+
+async function send() {
+  const fail = $('#fail'); fail.classList.remove('on');
+  $('#next').disabled = true; veil(true, 'Preparing your signed agreement…');
+  try {
+    await waitLib();
+    const R = S.pack && S.pack.ready ? S.pack.ref : ref();
+    const signedAt = new Date();
+    const d = {
+      ref: R, company: val('company'), bizType: S.bizType, regLabel: regLabel(), reg: val('reg').toUpperCase(), vat: val('vat').toUpperCase(),
+      address: val('address').replace(/\s*\n\s*/g, ', '), trades: trades(), areas: val('areas'), mobile: val('mobile'), email: val('email'),
+      conflict: S.conflict, conflictText: val('conflictText'),
+      signName: val('signName'), signPos: val('signPos'), signDate: dateLong,
+      signedAtText: signedAt.toLocaleString('en-GB', { timeZone: 'Europe/London', day: 'numeric', month: 'long', year: 'numeric', hour: '2-digit', minute: '2-digit' }) + ' (UK time)',
+      device: device(), signaturePng: await sigPng(),
+      docs: DOCS.map(x => ({ key: x.key, title: x.title, pdfTitle: x.pdfTitle, status: S.docs[x.key].status, note: x.key === 'rtw' ? S.docs[x.key].note : '', files: S.docs[x.key].status === 'upload' ? S.docs[x.key].files : [] }))
+    };
+    const out = await BBFMPack.make(window.PDFLib, d, await logoBytes());
+    const fname = `BBFM Onboarding - ${safe(d.company)} - ${R}.pdf`;
+    const total = out.bytes.length + out.extras.reduce((a, f) => a + f.bytes.length, 0);
+    if (total > CONFIG.maxMB * 1048576) {
+      const big = DOCS.flatMap(x => S.docs[x.key].status === 'upload' ? S.docs[x.key].files.map(f => [x.title, f]) : []).sort((a, b) => b[1].bytes.length - a[1].bytes.length)[0];
+      throw new Error(`Your documents add up to ${fmtSize(total)}, and one email can carry ${CONFIG.maxMB} MB. Go back to Documents and switch the largest — ${big ? big[0] + ' (' + fmtSize(big[1].bytes.length) + ')' : 'a large file'} — to Send later.`);
+    }
+    S.pack = { ready: true, ref: R, bytes: out.bytes, name: fname };
+    const later = d.docs.filter(x => x.status === 'later'), got = d.docs.filter(x => x.status === 'upload'), na = d.docs.filter(x => x.status === 'na');
+    if (LIVE) {
+      veil(true, 'Sending to Blue Bridge…');
+      const fd = new FormData();
+      fd.append('_subject', `Onboarding signed: ${d.company} (${later.length ? later.length + ' to follow' : 'all documents in'})`);
+      fd.append('_template', 'table'); fd.append('_captcha', 'false'); fd.append('_honey', '');
+      fd.append('_autoresponse', `Thank you. Blue Bridge Facility Management has received your signed subcontractor agreement (ref ${R}).` + (later.length ? ` Still to send: ${later.map(x => x.title).join('; ')}. Please email these to ${CONFIG.laterTo} quoting ${R}. Payment is released once they are received.` : ' All documents were received.'));
+      fd.append('Reference', R); fd.append('Company', d.company); fd.append('Business type', d.bizType); fd.append(d.regLabel, d.reg); fd.append('VAT', d.vat || 'Not registered');
+      fd.append('Address', d.address); fd.append('Trades', d.trades); fd.append('Areas covered', d.areas); fd.append('Mobile', d.mobile); fd.append('email', d.email);
+      fd.append('Conflict of interest', d.conflict === 'disclose' ? 'DISCLOSED: ' + d.conflictText : 'None to declare');
+      fd.append('Signed by', d.signName + ', ' + d.signPos); fd.append('Signed at', d.signedAtText);
+      fd.append('Documents received', got.map(x => x.title).join('; ') || 'None');
+      fd.append('Documents to follow', later.map(x => x.title).join('; ') || 'None');
+      if (na.length) fd.append('Not applicable', na.map(x => x.title).join('; '));
+      fd.append('Payment', later.length ? 'ON HOLD until outstanding documents are received' : 'Clear: all documents received');
+      fd.append('attachment', new File([out.bytes], fname, { type: 'application/pdf' }));
+      out.extras.forEach((f, i) => fd.append('attachment' + (i + 2), new File([f.bytes], f.name, { type: f.mime || 'application/octet-stream' })));
+      await fetch('https://formsubmit.co/' + encodeURIComponent(CONFIG.sendTo), { method: 'POST', body: fd, mode: 'no-cors' });
+    } else {
+      await new Promise(r => setTimeout(r, 900));
+    }
+    finish(d, later);
+  } catch (err) {
+    fail.textContent = (err && err.message && !/Failed to fetch|NetworkError|Load failed/i.test(err.message)) ? err.message : 'We couldn’t send that — please check your signal and tap Sign & send again. Nothing has been lost.';
+    fail.classList.add('on'); fail.scrollIntoView({ block: 'center', behavior: 'smooth' });
+  } finally { veil(false); $('#next').disabled = false; }
+}
+function finish(d, later) {
+  const first = d.signName.split(/\s+/)[0];
+  $('#doneTitle').textContent = 'Thank you, ' + first + '.';
+  $('#doneLead').textContent = LIVE ? 'Your signed agreement is with Blue Bridge.' : 'Preview complete. On the live link, the signed pack is emailed to ' + CONFIG.sendTo + '.';
+  $('#doneRef').textContent = 'Ref ' + d.ref;
+  const o = $('#doneOut'); o.textContent = '';
+  if (later.length) {
+    o.hidden = false;
+    const p1 = document.createElement('div'); p1.textContent = 'Still to send:';
+    const ul = document.createElement('ul'); later.forEach(x => { const li = document.createElement('li'); li.textContent = x.title; ul.append(li); });
+    const p2 = document.createElement('div'); p2.append('Email them to ');
+    const a = document.createElement('a'); a.href = 'mailto:' + CONFIG.laterTo + '?subject=' + encodeURIComponent('Documents for ' + d.ref); a.textContent = CONFIG.laterTo; p2.append(a, ', quoting ' + d.ref + '. Payment is released once they’re in.');
+    o.append(p1, ul, p2);
+  } else { o.hidden = false; o.textContent = 'Everything’s in. Keep your reference for any questions.'; }
+  if (LIVE && S.pack) { const b = $('#dl'); b.style.display = 'inline-block'; b.onclick = () => { const u = URL.createObjectURL(new Blob([S.pack.bytes], { type: 'application/pdf' })); const a = document.createElement('a'); a.href = u; a.download = S.pack.name; document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(u), 4000); }; }
+  try { localStorage.removeItem(KEY); } catch (e) {}
+  show(5);
+}
+syncChips();
+}
+</script>
+</body>
+</html>
