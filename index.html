@@ -165,7 +165,41 @@ label.drop input{position:absolute;opacity:0;width:1px;height:1px}
 .out{text-align:left;background:rgba(255,255,255,.05);border:1px solid rgba(216,182,120,.25);border-radius:16px;padding:16px 18px;margin:0 0 22px;color:#e4e6f2;font-size:15px}
 .out ul{margin:8px 0 10px;padding-left:20px}
 .out a,.hero a{color:#f2dcae}
-.dl{display:none}
+.sendst{margin:-6px 0 18px;font-size:14.5px;color:#c6cae0;min-height:22px}
+.sendst.ok{color:#f2dcae}
+.sendst button{background:none;border:1px solid rgba(255,138,128,.6);color:#ffb4ab;border-radius:10px;min-height:44px;padding:0 16px;font-weight:600}
+.btns{display:grid;justify-items:center;gap:10px}
+.btns .gold,.ghost2{width:100%;max-width:360px}
+.ghost2{border:1px solid rgba(216,182,120,.45);background:transparent;color:#f2dcae;border-radius:14px;min-height:52px;padding:0 20px;font-weight:600}
+.top .gear{margin-left:auto;background:transparent;border:1px solid rgba(255,255,255,.28);color:#fff;border-radius:10px;min-height:38px;padding:0 14px;font-size:13.5px}
+.wide{width:100%}
+.signer{display:flex;align-items:center;gap:14px;border:1.5px solid var(--line);border-radius:16px;padding:12px 14px;margin:6px 0 14px;background:var(--card)}
+.signer img{width:110px;height:44px;object-fit:contain;background:#fff;border-radius:8px;border:1px solid var(--line);flex:none}
+.signer small{display:block;color:var(--mute);font-size:13.5px}
+.signer .linkbtn{margin-left:auto}
+.okbar{border-radius:14px;padding:14px 16px;background:var(--okbg);color:var(--ok);border:1px solid color-mix(in srgb,var(--gold) 45%,transparent);font-weight:600;margin:6px 0 18px}
+.sent{list-style:none;padding:0;margin:0 0 16px;display:grid;gap:8px}
+.sent li{border:1.5px solid var(--line);border-radius:14px;padding:12px 14px;background:var(--card);font-size:15px;font-weight:600}
+.sent small{display:block;color:var(--mute);font-weight:400;overflow-wrap:anywhere}
+.acts{display:grid;gap:10px}
+.linkbtn{background:none;border:0;color:var(--gold2);font-weight:600;padding:6px 0;min-height:44px;text-decoration:underline;text-underline-offset:3px}
+.modal{position:fixed;inset:0;z-index:50;background:rgba(5,8,32,.62);display:grid;place-items:end center;padding:24px 10px 0}
+.sheet{background:var(--bg);width:min(620px,100%);max-height:92svh;overflow:auto;border-radius:20px 20px 0 0;padding:12px 12px max(24px,env(safe-area-inset-bottom))}
+.sheet-h{display:flex;align-items:center;gap:10px;padding:4px 4px 12px}
+.sheet-h b{font-size:15px}
+.sheet-h .ghost{margin-left:auto;min-height:40px;padding:0 14px}
+.mail{border:1px solid #e3e5ec;border-radius:14px;overflow:hidden;background:#fff;color:#1b2033}
+.mh{padding:12px 14px;font-size:13.5px;border-bottom:1px solid #e6e8ef;background:#f7f8fb;display:grid;gap:4px}
+.mh div{overflow-wrap:anywhere}
+.mh small{display:inline-block;width:62px;color:#7a7f95;font-size:13px}
+.mband{background:#070b2c;display:flex;align-items:center;gap:12px;padding:16px 20px;color:#fff;font-family:Marcellus,Georgia,serif;font-size:18px}
+.mband img{width:40px;height:40px;border-radius:50%}
+.mtxt{padding:20px 20px 4px;font-size:15px;line-height:1.6}
+.mtxt p{margin:0 0 12px}
+.mcta{display:inline-block;margin:2px 0 16px;background:linear-gradient(135deg,#f3dca8,#d8b678 45%,#b48d52);color:#070b2c;border-radius:12px;padding:13px 26px;font-weight:700;border:0;font-size:15px}
+.matt{margin:0 20px 18px;border:1px solid #e3e5ec;border-radius:10px;padding:10px 12px;display:flex;gap:10px;align-items:center;font-size:13.5px;overflow-wrap:anywhere}
+.matt span{background:#070b2c;color:#d8b678;border-radius:6px;font-size:10px;font-weight:700;padding:8px 6px;flex:none}
+.mfoot{border-top:1px solid #eceef3;padding:12px 20px 16px;font-size:12px;color:#7a7f95}
 @media(max-width:600px){.facts{grid-template-columns:1fr;text-align:left}.facts li{display:flex;align-items:center;gap:12px;padding:12px 14px}.facts svg{margin:0}
 .row2{grid-template-columns:1fr}.choice{grid-template-columns:1fr}.seg button{font-size:13.5px}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}.check path{stroke-dashoffset:0}}
@@ -262,14 +296,67 @@ label.drop input{position:absolute;opacity:0;width:1px;height:1px}
 <section class="hero" id="done" hidden>
   <div class="hero-in">
     <svg class="check" viewBox="0 0 92 92" fill="none" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><circle cx="46" cy="46" r="44"/><path d="M29 47l12 12 23-25"/></svg>
-    <h1 id="doneTitle">Thank you</h1>
-    <p class="lead" id="doneLead">Your signed agreement is with Blue Bridge.</p>
+    <h1>Application submitted</h1>
+    <p class="lead" id="doneLead">Thank you for submitting your onboarding application to Blue Bridge Facility Management.</p>
     <span class="ref" id="doneRef"></span>
+    <p class="sendst" id="sendSt" role="status" aria-live="polite"></p>
     <div class="out" id="doneOut" hidden></div>
-    <button class="gold dl" id="dl">Download your signed copy</button>
+    <div class="btns">
+      <button type="button" class="gold" id="dl">Download your signed copy</button>
+      <button type="button" class="ghost2" id="mailPrev" hidden>See the email the contractor receives</button>
+      <button type="button" class="ghost2" id="demoNext" hidden>Continue: what BBFM receives</button>
+    </div>
     <p class="fine"><b>Blue Bridge Facility Management Ltd</b> · 020 8800 5111 · www.bbfm.co.uk</p>
   </div>
 </section>
+
+<section id="bbfm" hidden>
+  <header class="top"><div class="top-in"><img src="logo.png" alt=""><b>BBFM · Countersign</b><button type="button" class="gear" id="gear">Settings</button></div></header>
+  <main>
+    <div id="bbLoad" hidden>
+      <h2>Countersign an application</h2>
+      <p class="sub">Open the signed PDF that arrived by email.</p>
+      <label class="drop"><input type="file" accept="application/pdf" id="bbFile"><svg viewBox="0 0 24 24"><path d="M12 16V5m0 0l-4 4m4-4l4 4M5 19h14"/></svg>Open the application PDF</label>
+    </div>
+    <div id="bbApp" hidden>
+      <h2>New onboarding application</h2>
+      <p class="sub" id="bbSub"></p>
+      <dl class="sum" id="bbSum"></dl>
+      <div class="note" id="bbNote" hidden></div>
+      <button type="button" class="linkbtn" id="bbView">View the signed PDF</button>
+      <div id="bbSignWrap">
+        <span class="lbl">Signing for BBFM</span>
+        <div class="signer"><img id="bbSigImg" alt="BBFM signature"><div><b id="bbName"></b><small id="bbPos"></small></div><button type="button" class="linkbtn" id="bbChange">Change</button></div>
+        <button type="button" class="gold wide" id="bbSign">Sign</button>
+      </div>
+      <div id="bbAfter" hidden>
+        <div class="okbar">✓ Countersigned by Blue Bridge Facility Management</div>
+        <span class="lbl">Send a copy to Clearsprings?</span>
+        <div class="choice" id="bbCs"><button type="button" data-v="yes">Yes, send a copy<small id="csAddr"></small></button><button type="button" data-v="no">No<small>Contractor only</small></button></div>
+      </div>
+      <div id="bbDone" hidden>
+        <div class="okbar">✓ Done</div>
+        <ul class="sent" id="bbSent"></ul>
+        <div class="acts" id="bbActs"></div>
+      </div>
+    </div>
+    <div class="fail" id="bbErr"></div>
+    <div id="bbSet" hidden>
+      <h2>Settings</h2>
+      <p class="sub" id="sgMsg">Saved on this device.</p>
+      <div class="f"><label for="sgName">Who signs for BBFM</label><input type="text" id="sgName" autocomplete="name" placeholder="Full name"></div>
+      <div class="f"><label for="sgPos">Position</label><input type="text" id="sgPos" placeholder="e.g. Managing Director"></div>
+      <div class="f"><span class="lbl">Signature</span><div class="paper" style="height:160px"><canvas id="sgPad" aria-label="BBFM signature pad"></canvas><span class="base"></span><button type="button" class="clr" id="sgClr">Clear</button></div><small class="hint">Draw it once. It is added every time you tap Sign.</small></div>
+      <div class="f"><label for="sgCs">Clearsprings email</label><input type="email" id="sgCs" inputmode="email" placeholder="Where Clearsprings copies go"></div>
+      <div class="f"><span class="lbl">Applications are emailed to</span><div class="note" style="margin:0" id="sgTo"></div></div>
+      <div class="fail" id="sgErr"></div>
+      <button type="button" class="gold wide" id="sgSave">Save</button>
+      <button type="button" class="linkbtn" id="sgBack">Back</button>
+    </div>
+  </main>
+</section>
+
+<div class="modal" id="modal" hidden><div class="sheet" role="dialog" aria-modal="true" aria-labelledby="mTitle"><div class="sheet-h"><b id="mTitle"></b><button type="button" class="ghost" id="mClose">Close</button></div><div id="mBody"></div></div></div>
 
 <div class="veil" id="veil" role="status" aria-live="polite"><div><div class="spin"></div><p id="veilTxt">Preparing your signed agreement…</p></div></div>
 
@@ -334,7 +421,7 @@ $('#docs').innerHTML = DOCS.map(d => `
   </div>`).join('');
 $$('[data-to]').forEach(e => e.textContent = CONFIG.sendTo);
 if (!LIVE) $('#pv').hidden = false;
-if (DEMO) { const pv = $('#pv'); pv.hidden = false; pv.textContent = 'Demo: filled in with a sample contractor. Tap Continue on each step. ' + (LIVE ? 'Sign & send emails the sample pack to ' + CONFIG.sendTo + '.' : 'Nothing is sent from this view.'); }
+if (DEMO) { const pv = $('#pv'); pv.hidden = false; pv.textContent = 'Demo: a sample contractor is filled in. Tap Continue on each step. Nothing is sent.'; }
 const today = new Date();
 const dateLong = today.toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'Europe/London' });
 $('#sigDate').textContent = dateLong;
@@ -526,7 +613,7 @@ function trades() { return S.trades.map(t => t === 'Other' ? (val('otherTrade') 
 function regLabel() { return S.bizType === 'Limited company' ? 'Company no.' : S.bizType === 'Partnership' ? 'Partnership UTR' : 'UTR'; }
 function show(n, backwards) {
   S.step = n;
-  $('#welcome').hidden = n !== 0; $('#flow').hidden = n < 1 || n > 4; $('#done').hidden = n !== 5;
+  $('#welcome').hidden = n !== 0; $('#flow').hidden = n < 1 || n > 4; $('#done').hidden = n !== 5; $('#bbfm').hidden = n !== 6;
   if (n >= 1 && n <= 4) {
     $$('.step').forEach(s => { const on = +s.dataset.step === n; s.classList.toggle('on', on); s.classList.toggle('back', on && !!backwards); });
     $('#stepTxt').textContent = 'Step ' + n + ' of 4';
@@ -582,12 +669,13 @@ const safe = s => s.replace(/[^\w\- ]+/g, '').trim().replace(/\s+/g, ' ').slice(
 
 async function send() {
   const fail = $('#fail'); fail.classList.remove('on');
-  $('#next').disabled = true; veil(true, 'Preparing your signed agreement…');
+  $('#next').disabled = true; veil(true, 'Signing your agreement…');
+  let d, later;
   try {
     await waitLib();
-    const R = S.pack && S.pack.ready ? S.pack.ref : ref();
+    const R = S.pack ? S.pack.ref : ref();
     const signedAt = new Date();
-    const d = {
+    d = {
       ref: R, company: val('company'), bizType: S.bizType, regLabel: regLabel(), reg: val('reg').toUpperCase(), vat: val('vat').toUpperCase(),
       address: val('address').replace(/\s*\n\s*/g, ', '), trades: trades(), areas: val('areas'), mobile: val('mobile'), email: val('email'),
       conflict: S.conflict, conflictText: val('conflictText'),
@@ -597,58 +685,209 @@ async function send() {
       docs: DOCS.map(x => ({ key: x.key, title: x.title, pdfTitle: x.pdfTitle, status: S.docs[x.key].status, note: x.key === 'rtw' ? S.docs[x.key].note : '', files: S.docs[x.key].status === 'upload' ? S.docs[x.key].files : [] }))
     };
     const out = await BBFMPack.make(window.PDFLib, d, await logoBytes());
-    const fname = `BBFM Onboarding - ${safe(d.company)} - ${R}.pdf`;
     const total = out.bytes.length + out.extras.reduce((a, f) => a + f.bytes.length, 0);
     if (total > CONFIG.maxMB * 1048576) {
       const big = DOCS.flatMap(x => S.docs[x.key].status === 'upload' ? S.docs[x.key].files.map(f => [x.title, f]) : []).sort((a, b) => b[1].bytes.length - a[1].bytes.length)[0];
       throw new Error(`Your documents add up to ${fmtSize(total)}, and one email can carry ${CONFIG.maxMB} MB. Go back to Documents and switch the largest — ${big ? big[0] + ' (' + fmtSize(big[1].bytes.length) + ')' : 'a large file'} — to Send later.`);
     }
-    S.pack = { ready: true, ref: R, bytes: out.bytes, name: fname };
-    const later = d.docs.filter(x => x.status === 'later'), got = d.docs.filter(x => x.status === 'upload'), na = d.docs.filter(x => x.status === 'na');
-    if (LIVE) {
-      veil(true, 'Sending to Blue Bridge…');
-      const fd = new FormData();
-      fd.append('_subject', (DEMO ? '[DEMO] ' : '') + `Onboarding signed: ${d.company} (${later.length ? later.length + ' to follow' : 'all documents in'})`);
-      fd.append('_template', 'table'); fd.append('_captcha', 'false'); fd.append('_honey', '');
-      fd.append('_autoresponse', `Thank you. Blue Bridge Facility Management has received your signed subcontractor agreement (ref ${R}).` + (later.length ? ` Still to send: ${later.map(x => x.title).join('; ')}. Please email these to ${CONFIG.laterTo} quoting ${R}. Payment is released once they are received.` : ' All documents were received.'));
-      fd.append('Reference', R); fd.append('Company', d.company); fd.append('Business type', d.bizType); fd.append(d.regLabel, d.reg); fd.append('VAT', d.vat || 'Not registered');
-      fd.append('Address', d.address); fd.append('Trades', d.trades); fd.append('Areas covered', d.areas); fd.append('Mobile', d.mobile); fd.append('email', d.email);
-      fd.append('Conflict of interest', d.conflict === 'disclose' ? 'DISCLOSED: ' + d.conflictText : 'None to declare');
-      fd.append('Signed by', d.signName + ', ' + d.signPos); fd.append('Signed at', d.signedAtText);
-      fd.append('Documents received', got.map(x => x.title).join('; ') || 'None');
-      fd.append('Documents to follow', later.map(x => x.title).join('; ') || 'None');
-      if (na.length) fd.append('Not applicable', na.map(x => x.title).join('; '));
-      fd.append('Payment', later.length ? 'ON HOLD until outstanding documents are received' : 'Clear: all documents received');
-      fd.append('attachment', new File([out.bytes], fname, { type: 'application/pdf' }));
-      out.extras.forEach((f, i) => fd.append('attachment' + (i + 2), new File([f.bytes], f.name, { type: f.mime || 'application/octet-stream' })));
-      await fetch('https://formsubmit.co/' + encodeURIComponent(CONFIG.sendTo), { method: 'POST', body: fd, mode: 'no-cors' });
-    } else {
-      await new Promise(r => setTimeout(r, 900));
-    }
-    finish(d, later);
+    later = d.docs.filter(x => x.status === 'later');
+    S.pack = { ref: R, bytes: out.bytes, extras: out.extras, name: `BBFM Onboarding - ${safe(d.company)} - ${R}.pdf`, d, later };
   } catch (err) {
-    fail.textContent = (err && err.message && !/Failed to fetch|NetworkError|Load failed/i.test(err.message)) ? err.message : 'We couldn’t send that — please check your signal and tap Sign & send again. Nothing has been lost.';
+    fail.textContent = err && err.message ? err.message : 'Something went wrong. Please tap Sign & send again. Nothing has been lost.';
     fail.classList.add('on'); fail.scrollIntoView({ block: 'center', behavior: 'smooth' });
-  } finally { veil(false); $('#next').disabled = false; }
+    veil(false); $('#next').disabled = false; return;
+  }
+  veil(false); $('#next').disabled = false;
+  finish(d, later);
+  deliver();
 }
+async function deliver() {
+  const st = $('#sendSt'), p = S.pack, d = p.d, later = p.later;
+  st.className = 'sendst'; st.textContent = '';
+  if (DEMO || !LIVE) { st.textContent = 'Demo: nothing has been sent.'; return; }
+  st.textContent = 'Sending to Blue Bridge… please keep this page open.';
+  const got = d.docs.filter(x => x.status === 'upload'), na = d.docs.filter(x => x.status === 'na');
+  const fd = new FormData();
+  fd.append('_subject', `New onboarding application: ${d.company} (${later.length ? later.length + ' to follow' : 'all documents in'})`);
+  fd.append('_template', 'table'); fd.append('_captcha', 'false'); fd.append('_honey', '');
+  fd.append('Reference', d.ref); fd.append('Company', d.company); fd.append('Business type', d.bizType); fd.append(d.regLabel, d.reg); fd.append('VAT', d.vat || 'Not registered');
+  fd.append('Address', d.address); fd.append('Trades', d.trades); fd.append('Areas covered', d.areas); fd.append('Mobile', d.mobile); fd.append('Contractor email', d.email);
+  fd.append('Conflict of interest', d.conflict === 'disclose' ? 'DISCLOSED: ' + d.conflictText : 'None to declare');
+  fd.append('Signed by', d.signName + ', ' + d.signPos); fd.append('Signed at', d.signedAtText);
+  fd.append('Documents received', got.map(x => x.title).join('; ') || 'None');
+  fd.append('Documents to follow', later.map(x => x.title).join('; ') || 'None');
+  if (na.length) fd.append('Not applicable', na.map(x => x.title).join('; '));
+  fd.append('Payment', later.length ? 'ON HOLD until outstanding documents are received' : 'Clear: all documents received');
+  fd.append('attachment', new File([p.bytes], p.name, { type: 'application/pdf' }));
+  p.extras.forEach((f, i) => fd.append('attachment' + (i + 2), new File([f.bytes], f.name, { type: f.mime || 'application/octet-stream' })));
+  try {
+    await fetch('https://formsubmit.co/' + encodeURIComponent(CONFIG.sendTo), { method: 'POST', body: fd, mode: 'no-cors' });
+    st.textContent = '✓ Received by Blue Bridge'; st.classList.add('ok');
+    try { localStorage.removeItem(KEY); } catch (e) {}
+  } catch (e) {
+    st.textContent = ''; const b = document.createElement('button'); b.type = 'button'; b.textContent = 'Not sent yet. Tap to try again'; b.onclick = deliver; st.append(b);
+  }
+}
+function dlBytes(bytes, name) { const u = URL.createObjectURL(new Blob([bytes], { type: 'application/pdf' })); const a = document.createElement('a'); a.href = u; a.download = name; document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(u), 8000); }
+function viewBytes(bytes) { const u = URL.createObjectURL(new Blob([bytes], { type: 'application/pdf' })); const a = document.createElement('a'); a.href = u; a.target = '_blank'; a.rel = 'noopener'; document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(u), 120000); }
 function finish(d, later) {
   const first = d.signName.split(/\s+/)[0];
-  $('#doneTitle').textContent = 'Thank you, ' + first + '.';
-  $('#doneLead').textContent = DEMO && LIVE ? 'Demo sent. The signed sample pack is on its way to ' + CONFIG.sendTo + '.' : LIVE ? 'Your signed agreement is with Blue Bridge.' : 'Preview complete. On the live link, the signed pack is emailed to ' + CONFIG.sendTo + '.';
+  $('#doneLead').textContent = 'Thank you, ' + first + ', for submitting your onboarding application to Blue Bridge Facility Management. Once BBFM has countersigned, we will send you your copy.';
   $('#doneRef').textContent = 'Ref ' + d.ref;
-  const o = $('#doneOut'); o.textContent = '';
+  const o = $('#doneOut'); o.textContent = ''; o.hidden = false;
   if (later.length) {
-    o.hidden = false;
     const p1 = document.createElement('div'); p1.textContent = 'Still to send:';
     const ul = document.createElement('ul'); later.forEach(x => { const li = document.createElement('li'); li.textContent = x.title; ul.append(li); });
     const p2 = document.createElement('div'); p2.append('Email them to ');
-    const a = document.createElement('a'); a.href = 'mailto:' + CONFIG.laterTo + '?subject=' + encodeURIComponent('Documents for ' + d.ref); a.textContent = CONFIG.laterTo; p2.append(a, ', quoting ' + d.ref + '. Payment is released once they’re in.');
+    const a = document.createElement('a'); a.href = 'mailto:' + CONFIG.laterTo + '?subject=' + encodeURIComponent('Documents for ' + d.ref); a.textContent = CONFIG.laterTo; p2.append(a, ', quoting ' + d.ref + '. Payment is released only once every document has been received.');
     o.append(p1, ul, p2);
-  } else { o.hidden = false; o.textContent = 'Everything’s in. Keep your reference for any questions.'; }
-  if (LIVE && S.pack) { const b = $('#dl'); b.style.display = 'inline-block'; b.onclick = () => { const u = URL.createObjectURL(new Blob([S.pack.bytes], { type: 'application/pdf' })); const a = document.createElement('a'); a.href = u; a.download = S.pack.name; document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(u), 4000); }; }
-  try { localStorage.removeItem(KEY); } catch (e) {}
+  } else o.textContent = 'All documents received. Keep your reference for any questions.';
+  $('#dl').onclick = () => dlBytes(S.pack.bytes, S.pack.name);
+  $('#mailPrev').hidden = $('#demoNext').hidden = !DEMO;
   show(5);
 }
+/* ---------- branded emails (shown in the demo) ---------- */
+const FROM = 'Blue Bridge Facility Management <onboarding@bbfm.co.uk>';
+function mail(o) {
+  return `<div class="mail"><div class="mh"><div><small>From</small>${esc(FROM)}</div><div><small>To</small>${esc(o.to)}</div><div><small>Subject</small><b>${esc(o.subject)}</b></div></div><div class="mband"><img src="logo.png" alt=""><span>Blue Bridge Facility Management</span></div><div class="mtxt">${o.paras.map(p => p.cta ? `<button type="button" class="mcta" data-cta>${esc(p.cta)}</button>` : `<p>${esc(p)}</p>`).join('')}</div>${o.attach ? `<div class="matt"><span>PDF</span>${esc(o.attach)}</div>` : ''}<div class="mfoot">Blue Bridge Facility Management Ltd · Co. No. 15333475 · 18 Danescroft Avenue, London NW4 2NE · 020 8800 5111 · www.bbfm.co.uk</div></div>`;
+}
+function modal(title, html, onCta) { $('#mTitle').textContent = title; $('#mBody').innerHTML = html; $('#modal').hidden = false; const c = $('#mBody [data-cta]'); if (c) c.onclick = () => { $('#modal').hidden = true; onCta && onCta(); }; $('.sheet').scrollTop = 0; }
+$('#mClose').onclick = () => { $('#modal').hidden = true; };
+$('#modal').addEventListener('click', e => { if (e.target.id === 'modal') $('#modal').hidden = true; });
+const firstName = n => String(n || '').split(/\s+/)[0];
+function laterLine(list) { return list.length ? 'Still to send: ' + list.join('; ') + '. Please reply to this email with them. Payment is released only once every document has been received and verified.' : 'We have everything we need from you.'; }
+function mailReceived() {
+  const d = S.pack.d, later = S.pack.later.map(x => x.title);
+  return mail({ to: d.signName + ' <' + d.email + '>', subject: 'Your BBFM onboarding application has been received', attach: S.pack.name, paras: ['Dear ' + firstName(d.signName) + ',', 'Thank you for submitting your onboarding application to Blue Bridge Facility Management. Your signed agreement is attached for your records (ref ' + d.ref + ').', laterLine(later), 'We will email your countersigned copy once BBFM has signed.', 'Blue Bridge Facility Management'] });
+}
+function mailInbox() {
+  const d = S.pack.d, later = S.pack.later.map(x => x.title), got = d.docs.filter(x => x.status === 'upload').length;
+  return mail({ to: CONFIG.sendTo, subject: 'New onboarding application: ' + d.company + (later.length ? ' (' + later.length + ' to follow)' : ' (all documents in)'), attach: S.pack.name, paras: [d.signName + ' (' + d.signPos + ') has signed the subcontractor onboarding agreement for ' + d.company + '.', 'Documents: ' + got + ' received' + (later.length ? '; to follow: ' + later.join('; ') + '. Payment is on hold until they arrive.' : '. Nothing outstanding.'), { cta: 'Review & sign' }, 'The full signed pack is attached.'] });
+}
+function mailCountersigned() {
+  const m = BB.meta;
+  return mail({ to: m.name + ' <' + m.email + '>', subject: 'Your BBFM subcontractor agreement has been countersigned', attach: 'BBFM Onboarding - ' + safe(m.company) + ' - ' + m.ref + ' - countersigned.pdf', paras: ['Dear ' + firstName(m.name) + ',', 'Your subcontractor agreement has been countersigned by Blue Bridge Facility Management. Your copy is attached (ref ' + m.ref + ').', m.later.length ? 'Reminder, still to send: ' + m.later.join('; ') + '. Payment is released only once every document has been received.' : 'All your documents are in. Welcome to the Blue Bridge supply chain.', 'Blue Bridge Facility Management'] });
+}
+function mailClearsprings() {
+  const m = BB.meta;
+  return mail({ to: SG.cs || 'Clearsprings (address set in Settings)', subject: 'BBFM subcontractor onboarding: ' + m.company, attach: 'BBFM Onboarding - ' + safe(m.company) + ' - ' + m.ref + ' - countersigned.pdf', paras: ['Dear Clearsprings team,', 'Please find attached the signed onboarding agreement and partial due diligence pack for ' + m.company + ' (ref ' + m.ref + '), countersigned by Blue Bridge Facility Management on ' + dateLong + '.', m.later.length ? 'Still outstanding from the subcontractor: ' + m.later.join('; ') + '.' : 'All required documents have been received.', 'Kind regards,', 'Blue Bridge Facility Management'] });
+}
+$('#mailPrev').onclick = () => modal('Email to the contractor', mailReceived());
+$('#demoNext').onclick = () => modal('Email to BBFM', mailInbox(), async () => { try { await openApp(S.pack.bytes); show(6); } catch (e) { bbErr(e); } });
+
+/* ---------- BBFM side: one-tap countersign ---------- */
+const SKEY = 'bbfm-signer-v1', SIGN_MODE = /[?&]sign\b/i.test(location.search);
+const BB = { bytes: null, meta: null, signed: null, cs: null };
+function demoSigUrl() {
+  const c = document.createElement('canvas'); c.width = 600; c.height = 170; const x = c.getContext('2d');
+  x.strokeStyle = '#0b1440'; x.lineWidth = 5; x.lineCap = 'round'; x.lineJoin = 'round'; x.beginPath(); x.moveTo(30, 125);
+  x.bezierCurveTo(55, 15, 115, 20, 100, 115); x.bezierCurveTo(115, 150, 165, 45, 205, 100); x.bezierCurveTo(235, 140, 275, 55, 315, 95);
+  x.bezierCurveTo(355, 130, 395, 75, 445, 88); x.bezierCurveTo(495, 100, 535, 62, 575, 72); x.stroke(); return c.toDataURL('image/png');
+}
+let SG = { name: '', position: '', cs: '', sig: '' };
+if (DEMO) SG = { name: 'Yossi Dunner', position: 'Managing Director', cs: '', sig: demoSigUrl() };
+else { try { Object.assign(SG, JSON.parse(localStorage.getItem(SKEY) || '{}')); } catch (e) {} }
+function saveSG() { if (DEMO) return; try { localStorage.setItem(SKEY, JSON.stringify(SG)); } catch (e) {} }
+function urlBytes(u) { const s = atob(u.split(',')[1]), a = new Uint8Array(s.length); for (let i = 0; i < s.length; i++) a[i] = s.charCodeAt(i); return a; }
+function bbErr(e) { const f = $('#bbErr'); f.textContent = (e && e.message) || 'Something went wrong.'; f.classList.add('on'); }
+function makePad(c) {
+  const x = c.getContext('2d'); let on = false, last, mid, ink = false;
+  const st = () => { x.lineCap = 'round'; x.lineJoin = 'round'; x.strokeStyle = '#0b1440'; x.lineWidth = 2.6; };
+  const pt = e => { const r = c.getBoundingClientRect(); return { x: e.clientX - r.left, y: e.clientY - r.top }; };
+  c.addEventListener('pointerdown', e => { e.preventDefault(); c.setPointerCapture(e.pointerId); on = true; last = mid = pt(e); });
+  c.addEventListener('pointermove', e => { if (!on) return; e.preventDefault(); const p = pt(e), m = { x: (last.x + p.x) / 2, y: (last.y + p.y) / 2 }; x.beginPath(); x.moveTo(mid.x, mid.y); x.quadraticCurveTo(last.x, last.y, m.x, m.y); x.stroke(); last = p; mid = m; ink = true; });
+  ['pointerup', 'pointercancel', 'pointerleave'].forEach(t => c.addEventListener(t, () => { on = false; }));
+  return {
+    size() { const r = c.getBoundingClientRect(); if (!r.width) return; const dpr = Math.max(1, Math.min(3, window.devicePixelRatio || 1)); c.width = Math.round(r.width * dpr); c.height = Math.round(r.height * dpr); x.setTransform(dpr, 0, 0, dpr, 0, 0); st(); ink = false; },
+    clear() { x.save(); x.setTransform(1, 0, 0, 1, 0, 0); x.clearRect(0, 0, c.width, c.height); x.restore(); ink = false; },
+    show(url) { const im = new Image(); im.onload = () => { const r = c.getBoundingClientRect(), s = Math.min((r.width - 40) / im.width, (r.height - 50) / im.height, 1); x.drawImage(im, 20, (r.height - 40 - im.height * s), im.width * s, im.height * s); }; im.src = url; },
+    get ink() { return ink; },
+    url() {
+      const w = c.width, h = c.height, dt = x.getImageData(0, 0, w, h).data; let x0 = w, y0 = h, x1 = 0, y1 = 0;
+      for (let yy = 0; yy < h; yy += 2) for (let xx = 0; xx < w; xx += 2) if (dt[(yy * w + xx) * 4 + 3] > 20) { if (xx < x0) x0 = xx; if (xx > x1) x1 = xx; if (yy < y0) y0 = yy; if (yy > y1) y1 = yy; }
+      if (x1 <= x0) return '';
+      x0 = Math.max(0, x0 - 10); y0 = Math.max(0, y0 - 10); x1 = Math.min(w, x1 + 10); y1 = Math.min(h, y1 + 10);
+      const o = document.createElement('canvas'); o.width = x1 - x0; o.height = y1 - y0; o.getContext('2d').drawImage(c, x0, y0, o.width, o.height, 0, 0, o.width, o.height); return o.toDataURL('image/png');
+    }
+  };
+}
+const sgPad = makePad($('#sgPad'));
+$('#sgClr').onclick = () => sgPad.clear();
+async function openApp(bytes) {
+  await waitLib();
+  const r = await BBFMPack.readMeta(window.PDFLib, bytes);
+  if (!r.meta) throw new Error('This PDF wasn’t produced by the BBFM onboarding form.');
+  BB.bytes = bytes; BB.meta = r.meta; BB.signed = r.meta.countersigned ? bytes : null; BB.cs = null;
+  renderApp();
+}
+function renderApp() {
+  const m = BB.meta; $('#bbErr').classList.remove('on');
+  $('#bbLoad').hidden = true; $('#bbSet').hidden = true; $('#bbApp').hidden = false;
+  $('#bbSub').textContent = 'Signed by ' + m.name + ' on ' + m.signedAt + '.';
+  const rows = [['Business', m.company], ['Contact', m.name], ['Email', m.email], ['Reference', m.ref], ['Documents', m.got + ' received' + (m.later.length ? ' · ' + m.later.length + ' to follow' : '')]];
+  const dl = $('#bbSum'); dl.textContent = '';
+  rows.forEach(r => { const w = document.createElement('div'), t = document.createElement('dt'), d = document.createElement('dd'); t.textContent = r[0]; d.textContent = r[1]; w.append(t, d); dl.append(w); });
+  const n = $('#bbNote'); n.hidden = !m.later.length; n.textContent = '';
+  if (m.later.length) { const b = document.createElement('b'); b.textContent = 'Payment on hold: '; n.append(b, document.createTextNode(m.later.join('; ') + ' still to come.')); }
+  $('#bbSigImg').src = SG.sig || ''; $('#bbSigImg').hidden = !SG.sig;
+  $('#bbName').textContent = SG.name || 'Set who signs for BBFM'; $('#bbPos').textContent = SG.position || 'Tap Change';
+  $('#bbView').textContent = BB.signed ? 'View the countersigned PDF' : 'View the signed PDF';
+  $('#bbSignWrap').hidden = !!BB.signed; $('#bbAfter').hidden = !(BB.signed && BB.cs === null); $('#bbDone').hidden = BB.cs === null;
+  $('#csAddr').textContent = SG.cs || (DEMO ? 'Your Clearsprings contact' : 'Add the address in Settings');
+}
+$('#bbView').onclick = () => viewBytes(BB.signed || BB.bytes);
+$('#bbFile').addEventListener('change', async e => { const f = e.target.files[0]; e.target.value = ''; if (!f) return; try { await openApp(new Uint8Array(await f.arrayBuffer())); } catch (err) { bbErr(err); } });
+$('#bbSign').onclick = async () => {
+  if (!SG.name || !SG.position || !SG.sig) { openSettings('Set who signs for BBFM first. You only do this once.'); return; }
+  const b = $('#bbSign'); b.disabled = true; b.textContent = 'Signing…';
+  try {
+    const when = new Date().toLocaleString('en-GB', { timeZone: 'Europe/London', day: 'numeric', month: 'long', year: 'numeric', hour: '2-digit', minute: '2-digit' }) + ' (UK time)';
+    const r = await BBFMPack.countersign(window.PDFLib, BB.bytes, { name: SG.name, position: SG.position, date: dateLong, when, sigPng: urlBytes(SG.sig) });
+    BB.signed = r.bytes; BB.meta = r.meta; renderApp();
+  } catch (e) { bbErr(e); } finally { b.disabled = false; b.textContent = 'Sign'; }
+};
+$('#bbCs').onclick = e => {
+  const b = e.target.closest('button'); if (!b) return;
+  if (b.dataset.v === 'yes' && !SG.cs && !DEMO) { openSettings('Add the Clearsprings email address, then tap Yes again.'); return; }
+  BB.cs = b.dataset.v === 'yes'; renderApp(); doneBB();
+};
+function doneBB() {
+  const m = BB.meta, ul = $('#bbSent'), acts = $('#bbActs'); ul.textContent = ''; acts.textContent = '';
+  const add = (t, s) => { const li = document.createElement('li'), sm = document.createElement('small'); li.textContent = t; sm.textContent = s; li.append(sm); ul.append(li); };
+  const btn = (t, cls, fn) => { const b = document.createElement('button'); b.type = 'button'; b.className = cls; b.textContent = t; b.onclick = fn; acts.append(b); };
+  const fname = 'BBFM Onboarding - ' + safe(m.company) + ' - ' + m.ref + ' - countersigned.pdf';
+  if (DEMO) {
+    add('Countersigned copy emailed to ' + m.name, m.email);
+    if (BB.cs) add('Copy emailed to Clearsprings', SG.cs || 'Your Clearsprings contact');
+    btn('See the email ' + firstName(m.name) + ' receives', 'ghost wide', () => modal('Countersigned copy to the contractor', mailCountersigned()));
+    if (BB.cs) btn('See the email Clearsprings receives', 'ghost wide', () => modal('Copy to Clearsprings', mailClearsprings()));
+    btn('View the countersigned PDF', 'ghost wide', () => viewBytes(BB.signed));
+    btn('Start the demo again', 'linkbtn', () => { location.reload(); });
+  } else {
+    add('Countersigned by ' + SG.name, 'Send it to ' + m.name + ' (' + m.email + ')' + (BB.cs ? ' and Clearsprings (' + SG.cs + ')' : '') + '.');
+    btn('Download countersigned PDF', 'gold wide', () => dlBytes(BB.signed, fname));
+    if (navigator.canShare && navigator.canShare({ files: [new File([BB.signed], fname, { type: 'application/pdf' })] })) btn('Share by email…', 'ghost wide', () => navigator.share({ files: [new File([BB.signed], fname, { type: 'application/pdf' })], title: fname }).catch(() => {}));
+  }
+}
+function openSettings(msg) {
+  $('#bbApp').hidden = true; $('#bbLoad').hidden = true; $('#bbSet').hidden = false; $('#sgErr').classList.remove('on');
+  $('#sgMsg').textContent = msg || (DEMO ? 'Demo settings. Nothing is saved.' : 'Saved on this device.');
+  $('#sgName').value = SG.name; $('#sgPos').value = SG.position; $('#sgCs').value = SG.cs; $('#sgTo').textContent = CONFIG.sendTo;
+  requestAnimationFrame(() => { sgPad.size(); if (SG.sig) sgPad.show(SG.sig); });
+  window.scrollTo(0, 0);
+}
+function closeSettings() { $('#bbSet').hidden = true; if (BB.meta) renderApp(); else $('#bbLoad').hidden = false; }
+$('#gear').onclick = () => openSettings();
+$('#bbChange').onclick = () => openSettings();
+$('#sgBack').onclick = closeSettings;
+$('#sgSave').onclick = () => {
+  const name = $('#sgName').value.trim(), pos = $('#sgPos').value.trim(), cs = $('#sgCs').value.trim(), sig = sgPad.ink ? sgPad.url() : SG.sig;
+  const e = $('#sgErr');
+  if (name.split(/\s+/).length < 2 || pos.length < 2 || !sig) { e.textContent = 'Add a full name, a position and a signature.'; e.classList.add('on'); return; }
+  if (cs && !/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(cs)) { e.textContent = 'That Clearsprings email doesn’t look right.'; e.classList.add('on'); return; }
+  SG = { name, position: pos, cs, sig }; saveSG(); closeSettings();
+};
+if (SIGN_MODE && !DEMO) { $('#bbLoad').hidden = false; show(6); }
 /* ---------- demo: a sample contractor, filled in ---------- */
 async function sampleImg(title, lines) {
   const c = document.createElement('canvas'); c.width = 1240; c.height = 1754; const x = c.getContext('2d');
@@ -675,7 +914,7 @@ function demoSig() {
   S.ink = true; $('#sigPh').hidden = true;
 }
 async function demoFill() {
-  const v = { company: 'Northfield Fire & Joinery Ltd', reg: '14872210', vat: 'GB 392 1180 44', address: 'Unit 4, Brookside Trading Estate, Crawley RH10 9QA', areas: 'London, South East, Sussex', mobile: '07700 900412', email: CONFIG.sendTo, signName: 'Daniel Okafor', signPos: 'Director' };
+  const v = { company: 'Northfield Fire & Joinery Ltd', reg: '14872210', vat: 'GB 392 1180 44', address: 'Unit 4, Brookside Trading Estate, Crawley RH10 9QA', areas: 'London, South East, Sussex', mobile: '07700 900412', email: 'daniel@northfieldjoinery.co.uk', signName: 'Daniel Okafor', signPos: 'Director' };
   Object.keys(v).forEach(k => $('#' + k).value = v[k]);
   S.bizType = 'Limited company'; S.trades = ['Fire doors', 'Carpentry & joinery']; S.conflict = 'none';
   $('#agree').checked = true; $('#declare').checked = true;

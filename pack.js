@@ -203,6 +203,7 @@ var BBFMPack = (function () {
     // signature blocks
     var sw = (CW - 14) / 2, sh = 82;
     y = Math.max(y, H - 42 - sh);
+    var sigTop = y;
     [0, 1].forEach(function (k) {
       var sx = M + k * (sw + 14);
       rrect(p1, sx, y, sw, sh, 4, { stroke: [0.78, 0.8, 0.86], fill: [1, 1, 1] });
@@ -228,49 +229,8 @@ var BBFMPack = (function () {
     y += sh;
     var p1Bottom = y;
 
-    /* ---------------- PAGE 2: evidence schedule & signing record ---------------- */
-    var p2 = doc.addPage([W, H]);
-    y = header(p2, true) + 26;
-    text(p2, 'Evidence schedule & signing record', M, y, 16, B, NAVY);
-    text(p2, 'Ref ' + d.ref + ' · ' + d.company, M, y + 14, 8, R, GREY);
-    y += 32;
-    var allIn = !anyLater;
-    rrect(p2, M, y, CW, 26, 4, { fill: allIn ? [0.91, 0.96, 0.92] : GOLDPALE, stroke: allIn ? [0.7, 0.85, 0.74] : [0.88, 0.8, 0.62] });
-    var later = docs.filter(function (x) { return x.status === 'later'; }).length;
-    text(p2, allIn ? 'Payment status: clear — all required documents received at signing.' : 'Payment status: on hold — ' + later + (later === 1 ? ' document' : ' documents') + ' to follow. No payment until all are received and verified.', M + 10, y + 16.5, 8, B, allIn ? [0.12, 0.42, 0.22] : [0.45, 0.32, 0.08]);
-    y += 38;
-    // table
-    var cols = [[M, 'DOCUMENT', 150], [M + 152, 'STATUS', 70], [M + 224, 'DETAIL', 236], [M + 462, 'PACK PAGE', 53]];
-    cols.forEach(function (cl) { text(p2, cl[1], cl[0] + 4, y, 6.3, B, GREY); });
-    y += 5; hline(p2, M, W - M, y, NAVY, 0.8); y += 4;
-    var pagePlan = d._pagePlan || {};
-    docs.forEach(function (dc) {
-      var st = dc.status === 'upload' ? 'Received' : dc.status === 'na' ? 'Not applicable' : 'To follow';
-      var det = dc.status === 'upload' ? (dc.files.map(function (f) { return f.name; }).concat(dc.note ? ['Share code: ' + dc.note] : []).join(', ') || '—') : dc.status === 'na' ? 'Not required for this trade' : 'To be supplied before payment';
-      var a = wrapRuns([[dc.title, 1]], 7.6, 144), b = wrapRuns([[det, 0]], 7.3, 230);
-      var rh = Math.max(a.length * 9.6, b.length * 9.4) + 9;
-      drawRuns(p2, a, cols[0][0] + 4, y + 10, 7.6, 9.6, NAVY);
-      text(p2, st, cols[1][0] + 4, y + 10, 7.6, B, dc.status === 'upload' ? [0.12, 0.42, 0.22] : dc.status === 'na' ? GREY : [0.62, 0.42, 0.06]);
-      drawRuns(p2, b, cols[2][0] + 4, y + 10, 7.3, 9.4, INK);
-      if (pagePlan[dc.key]) text(p2, pagePlan[dc.key], cols[3][0] + 4, y + 10, 7.6, R, INK);
-      y += rh; hline(p2, M, W - M, y, RULE, 0.5);
-    });
-    y += 22;
-    function kv(title, rows) {
-      text(p2, title, M, y, 10.5, B, NAVY); y += 6; hline(p2, M, W - M, y, NAVY, 0.8); y += 4;
-      rows.forEach(function (r) {
-        var vl = wrapRuns([[r[1] || '—', 0]], 7.8, CW - 150);
-        text(p2, r[0], M + 4, y + 10, 7.6, B, GREY);
-        drawRuns(p2, vl, M + 150, y + 10, 7.8, 9.8, INK);
-        y += vl.length * 9.8 + 7; hline(p2, M, W - M, y, RULE, 0.5);
-      });
-      y += 20;
-    }
-    kv('Subcontractor', [['Legal / trading name', d.company], ['Business type', d.bizType], [d.regLabel, d.reg], ['VAT number', d.vat || 'Not VAT registered'], ['Business address', d.address], ['Trades', d.trades], ['Areas covered', d.areas], ['Mobile', d.mobile], ['Email', d.email]]);
-    kv('Signing record', [['Signed by', d.signName + ', ' + d.signPos], ['On behalf of', d.company], ['Signed at', d.signedAtText], ['Method', 'Electronic signature (drawn) via BBFM onboarding portal; declaration and clauses 01–08 accepted'], ['Conflict of interest', disc ? 'Disclosed: ' + (d.conflictText || '') : 'None to declare'], ['Submission reference', d.ref], ['Device', d.device || '—']]);
-
     /* ---------------- PAGES 3+: evidence ---------------- */
-    var extras = [], plan = {}, pn = doc.getPageCount();
+    var extras = [], plan = {}, pn = 2; // page 2 is inserted after merging
     for (var di = 0; di < docs.length; di++) {
       var dc = docs[di]; if (dc.status !== 'upload') continue;
       var first = null, last = null;
@@ -297,26 +257,94 @@ var BBFMPack = (function () {
       if (first) plan[dc.key] = first === last ? String(first) : first + '–' + last;
       if (dc.files.some(function (f) { return extras.indexOf(f) >= 0; })) plan[dc.key] = (plan[dc.key] ? plan[dc.key] + ' + ' : '') + 'separate file';
     }
-    // page refs on page 2 (drawn now that we know them)
-    d._pagePlan = plan;
+    /* ---------------- PAGE 2: evidence schedule & signing record ---------------- */
+    var p2 = doc.insertPage(1, [W, H]);
+    y = header(p2, true) + 26;
+    text(p2, 'Evidence schedule & signing record', M, y, 16, B, NAVY);
+    text(p2, 'Ref ' + d.ref + ' · ' + d.company, M, y + 14, 8, R, GREY);
+    y += 32;
+    var allIn = !anyLater;
+    rrect(p2, M, y, CW, 26, 4, { fill: allIn ? [0.91, 0.96, 0.92] : GOLDPALE, stroke: allIn ? [0.7, 0.85, 0.74] : [0.88, 0.8, 0.62] });
+    var later = docs.filter(function (x) { return x.status === 'later'; }).length;
+    text(p2, allIn ? 'Payment status: clear — all required documents received at signing.' : 'Payment status: on hold — ' + later + (later === 1 ? ' document' : ' documents') + ' to follow. No payment until all are received and verified.', M + 10, y + 16.5, 8, B, allIn ? [0.12, 0.42, 0.22] : [0.45, 0.32, 0.08]);
+    y += 38;
+    // table
+    var cols = [[M, 'DOCUMENT', 150], [M + 152, 'STATUS', 70], [M + 224, 'DETAIL', 236], [M + 462, 'PACK PAGE', 53]];
+    cols.forEach(function (cl) { text(p2, cl[1], cl[0] + 4, y, 6.3, B, GREY); });
+    y += 5; hline(p2, M, W - M, y, NAVY, 0.8); y += 4;
+    var pagePlan = plan;
+    docs.forEach(function (dc) {
+      var st = dc.status === 'upload' ? 'Received' : dc.status === 'na' ? 'Not applicable' : 'To follow';
+      var det = dc.status === 'upload' ? (dc.files.map(function (f) { return f.name; }).concat(dc.note ? ['Share code: ' + dc.note] : []).join(', ') || '—') : dc.status === 'na' ? 'Not required for this trade' : 'To be supplied before payment';
+      var a = wrapRuns([[dc.title, 1]], 7.6, 144), b = wrapRuns([[det, 0]], 7.3, 230);
+      var rh = Math.max(a.length * 9.6, b.length * 9.4) + 9;
+      drawRuns(p2, a, cols[0][0] + 4, y + 10, 7.6, 9.6, NAVY);
+      text(p2, st, cols[1][0] + 4, y + 10, 7.6, B, dc.status === 'upload' ? [0.12, 0.42, 0.22] : dc.status === 'na' ? GREY : [0.62, 0.42, 0.06]);
+      drawRuns(p2, b, cols[2][0] + 4, y + 10, 7.3, 9.4, INK);
+      if (pagePlan[dc.key]) text(p2, pagePlan[dc.key], cols[3][0] + 4, y + 10, 7.6, R, INK);
+      y += rh; hline(p2, M, W - M, y, RULE, 0.5);
+    });
+    y += 22;
+    function kv(title, rows) {
+      text(p2, title, M, y, 10.5, B, NAVY); y += 6; hline(p2, M, W - M, y, NAVY, 0.8); y += 4;
+      rows.forEach(function (r) {
+        var vl = wrapRuns([[r[1] || '—', 0]], 7.8, CW - 150);
+        text(p2, r[0], M + 4, y + 10, 7.6, B, GREY);
+        drawRuns(p2, vl, M + 150, y + 10, 7.8, 9.8, INK);
+        y += vl.length * 9.8 + 7; hline(p2, M, W - M, y, RULE, 0.5);
+      });
+      y += 20;
+    }
+    kv('Subcontractor', [['Legal / trading name', d.company], ['Business type', d.bizType], [d.regLabel, d.reg], ['VAT number', d.vat || 'Not VAT registered'], ['Business address', d.address], ['Trades', d.trades], ['Areas covered', d.areas], ['Mobile', d.mobile], ['Email', d.email]]);
+
+    kv('Signing record', [['Signed by', d.signName + ', ' + d.signPos], ['On behalf of', d.company], ['Signed at', d.signedAtText], ['Method', 'Electronic signature (drawn) via BBFM onboarding portal; declaration and clauses 01–08 accepted'], ['Conflict of interest', disc ? 'Disclosed: ' + (d.conflictText || '') : 'None to declare'], ['Submission reference', d.ref], ['Device', d.device || '—']]);
+
+    var p2End = y;
     var total = doc.getPageCount();
     [p1, p2].forEach(function (pg, k) {
       hline(pg, M, W - M, H - 30, RULE, 0.5);
       text(pg, 'Blue Bridge Facility Management Ltd · Co. No. 15333475 · England & Wales Law', M, H - 20, 6.6, R, GREY);
       text(pg, 'Confidential · Ref ' + d.ref + ' · Page ' + (k + 1) + ' of ' + total, W - M, H - 20, 6.6, R, GREY, 'r');
     });
-    return { doc: doc, plan: plan, extras: extras, total: total, p1Bottom: p1Bottom, p2: p2, docs: docs, drawPlan: function () {} };
+    var meta = { v: 1, ref: d.ref, company: d.company, email: d.email, name: d.signName, sigTop: sigTop, sw: sw, p2End: p2End, later: docs.filter(function (x) { return x.status === 'later'; }).map(function (x) { return x.title; }), got: docs.filter(function (x) { return x.status === 'upload'; }).length, signedAt: d.signedAtText };
+    doc.setKeywords(['bbfm:' + enc(JSON.stringify(meta))]);
+    return { doc: doc, plan: plan, extras: extras, total: total, p1Bottom: p1Bottom, meta: meta };
+  }
+  function enc(t) { return typeof btoa !== 'undefined' ? btoa(unescape(encodeURIComponent(t))) : Buffer.from(t, 'utf8').toString('base64'); }
+  function dec(t) { return typeof atob !== 'undefined' ? decodeURIComponent(escape(atob(t))) : Buffer.from(t, 'base64').toString('utf8'); }
+  async function readMeta(PDFLib, bytes) {
+    var doc = await PDFLib.PDFDocument.load(bytes, { ignoreEncryption: true, updateMetadata: false });
+    var k = doc.getKeywords() || '', m = k.match(/bbfm:([A-Za-z0-9+\/=]+)/);
+    return { doc: doc, meta: m ? JSON.parse(dec(m[1])) : null };
+  }
+  // BBFM countersignature: stamps the "Accepted for BBFM" box on page 1 and a record line on page 2.
+  async function countersign(PDFLib, bytes, s) {
+    var r = await readMeta(PDFLib, bytes), doc = r.doc, meta = r.meta;
+    if (!meta) throw new Error('This PDF was not produced by the BBFM onboarding form.');
+    var rgb = PDFLib.rgb, R = await doc.embedFont(PDFLib.StandardFonts.Helvetica), B = await doc.embedFont(PDFLib.StandardFonts.HelveticaBold);
+    var W = 595.28, H = 841.89, M = 40, sx = M + meta.sw + 14, top = meta.sigTop, navy = rgb(0.035, 0.051, 0.157);
+    var p1 = doc.getPage(0);
+    if (s.sigPng) {
+      var sig = await doc.embedPng(s.sigPng), sc = Math.min((meta.sw - 96) / sig.width, 22 / sig.height);
+      p1.drawImage(sig, { x: sx + 84, y: H - (top + 37) + 1, width: sig.width * sc, height: sig.height * sc });
+    }
+    p1.drawText(s.name, { x: sx + 82, y: H - (top + 48), size: 8, font: R, color: navy });
+    p1.drawText(s.position, { x: sx + 82, y: H - (top + 62), size: 8, font: R, color: navy });
+    p1.drawText(s.date, { x: sx + 82, y: H - (top + 76), size: 8, font: R, color: navy });
+    var p2 = doc.getPage(1), y = meta.p2End;
+    p2.drawRectangle({ x: M, y: H - y - 30, width: W - 2 * M, height: 30, color: rgb(0.953, 0.961, 0.976), borderColor: rgb(0.85, 0.87, 0.91), borderWidth: 0.6 });
+    p2.drawText('Countersigned for Blue Bridge Facility Management Ltd', { x: M + 10, y: H - y - 12.5, size: 8, font: B, color: navy });
+    p2.drawText('by ' + s.name + ', ' + s.position + ', on ' + s.when + '.', { x: M + 10, y: H - y - 23.5, size: 7.8, font: R, color: rgb(0.11, 0.13, 0.2) });
+    meta.countersigned = { name: s.name, position: s.position, when: s.when };
+    doc.setKeywords(['bbfm:' + enc(JSON.stringify(meta))]);
+    return { bytes: await doc.save({ useObjectStreams: true }), meta: meta };
   }
 
-  // Two-pass: page numbers for evidence are known only after merging, so the schedule is rebuilt once with the plan.
   async function make(PDFLib, d, logoBytes) {
-    d._pagePlan = null;
-    var first = await build(PDFLib, d, logoBytes);
-    d._pagePlan = first.plan;
-    var second = await build(PDFLib, d, logoBytes);
-    var bytes = await second.doc.save({ useObjectStreams: true });
-    return { bytes: bytes, extras: second.extras, pages: second.total, p1Bottom: second.p1Bottom };
+    var r = await build(PDFLib, d, logoBytes);
+    var bytes = await r.doc.save({ useObjectStreams: true });
+    return { bytes: bytes, extras: r.extras, pages: r.total, p1Bottom: r.p1Bottom, meta: r.meta };
   }
-  return { make: make, CLAUSES: CLAUSES, DECL: DECL };
+  return { make: make, countersign: countersign, readMeta: readMeta, CLAUSES: CLAUSES, DECL: DECL };
 })();
 if (typeof module !== 'undefined') module.exports = BBFMPack;
