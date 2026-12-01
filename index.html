@@ -388,8 +388,8 @@ label.drop input{position:absolute;opacity:0;width:1px;height:1px}
 {
 /* ======== SETTINGS — change the email addresses here ======== */
 const CONFIG = {
-  sendTo: 'barry@glassproperty.co',   // where every signed pack is emailed
-  laterTo: 'barry@glassproperty.co',  // where contractors send documents marked "Send later"
+  sendTo: 'isha@ishakumar.com',   // where every signed pack is emailed (BBFM's inbox)
+  laterTo: 'isha@ishakumar.com',  // where outstanding documents are sent
   maxMB: 9                            // total size that can go in one email
 };
 /* ============================================================ */
@@ -742,9 +742,26 @@ async function deliver() {
   fd.append('Payment', later.length ? 'ON HOLD until outstanding documents are received' : 'Clear: all documents received');
   fd.append('attachment', new File([p.bytes], p.name, { type: 'application/pdf' }));
   p.extras.forEach((f, i) => fd.append('attachment' + (i + 2), new File([f.bytes], f.name, { type: f.mime || 'application/octet-stream' })));
+  const base = location.origin + location.pathname;
+  fd.append('Review & sign', base + '?sign');
+  const fc = new FormData();
+  fc.append('_subject', 'Your BBFM onboarding application has been received');
+  fc.append('_template', 'box'); fc.append('_captcha', 'false'); fc.append('_honey', '');
+  if (d.email.toLowerCase() !== CONFIG.sendTo.toLowerCase()) fc.append('_cc', d.email);
+  fc.append('Dear', d.signName);
+  fc.append('Message', 'Thank you for submitting your onboarding application to Blue Bridge Facility Management. Your signed agreement is attached for your records. We will email your countersigned copy once BBFM has signed.');
+  fc.append('Reference', d.ref);
+  if (later.length) {
+    fc.append('Still to send', later.map(x => x.title).join('; '));
+    fc.append('Please note', 'To keep your payments running smoothly, please send these as soon as you can. Payment is released once every document has been received and verified.');
+    fc.append('Send your outstanding documents', base + '?docs&ref=' + encodeURIComponent(d.ref) + '&need=' + later.map(x => x.key).join(',') + '&co=' + encodeURIComponent(d.company));
+  }
+  fc.append('From', 'Blue Bridge Facility Management · 020 8800 5111 · www.bbfm.co.uk');
+  fc.append('attachment', new File([p.bytes], p.name, { type: 'application/pdf' }));
   try {
     await fetch('https://formsubmit.co/' + encodeURIComponent(CONFIG.sendTo), { method: 'POST', body: fd, mode: 'no-cors' });
-    st.textContent = '✓ Received by Blue Bridge'; st.classList.add('ok');
+    await fetch('https://formsubmit.co/' + encodeURIComponent(CONFIG.sendTo), { method: 'POST', body: fc, mode: 'no-cors' });
+    st.textContent = '✓ Received by Blue Bridge. A copy is on its way to ' + d.email + '.'; st.classList.add('ok');
     try { localStorage.removeItem(KEY); } catch (e) {}
   } catch (e) {
     st.textContent = ''; const b = document.createElement('button'); b.type = 'button'; b.textContent = 'Not sent yet. Tap to try again'; b.onclick = deliver; st.append(b);
