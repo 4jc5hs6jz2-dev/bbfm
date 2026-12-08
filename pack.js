@@ -13,7 +13,7 @@ var BBFMPack = (function () {
     ['07', 'Data Protection & UK GDPR', 'The Subcontractor confirms full compliance with the UK GDPR and Data Protection Act 2018, maintains an active Data Protection Policy, treats all property addresses, resident details, and job photos as strictly confidential, uses data solely to complete allocated works, retains no unauthorised copies, and reports any data incident to BBFM within 24 hours.'],
     ['08', 'Anti-Bribery, Anti-Corruption, Anti-Fraud & Anti-Tax Evasion', 'The Subcontractor confirms it maintains and enforces policies and reasonable procedures complying with the Bribery Act 2010, Fraud Act 2006, and Criminal Finances Act 2017 (prevention of facilitation of tax evasion). Zero tolerance applies to any bribe, kickback, inducement, falsified invoice, or facilitation payment.']
   ];
-  var INTRO = [['This Agreement sets out the mandatory terms and ', 0], ['Tier 2/3 Partial Due Diligence', 1], [' undertakings required by ', 0], ['Blue Bridge Facility Management Ltd (“BBFM”)', 1], [' prior to onboarding or allocating any works, including works performed on behalf of government-contracted and institutional clients (including Clearsprings Ready Homes Ltd). By signing below (or confirming electronically via BBFM’s portal), the Subcontractor warrants and agrees as follows:', 0]];
+  var INTRO = [['This Agreement sets out the mandatory terms and ', 0], ['Tier 2/3 Partial Due Diligence', 1], [' undertakings required by ', 0], ['Blue Bridge Facility Management Ltd (“BBFM”)', 1], [' prior to onboarding or allocating any works, including works performed on behalf of government-contracted and institutional clients. By signing below (or confirming electronically via BBFM’s portal), the Subcontractor warrants and agrees as follows:', 0]];
   var DECL = [['Declaration & Ongoing Obligation: ', 1], ['I confirm that I am duly authorised to bind the Subcontractor, that all information and uploaded documents are accurate and current, and that the Subcontractor will notify BBFM within 5 working days of any material change (including insurance expiry, RTW/DBS status, HMRC default, or conflict of interest). Electronic acceptance via BBFM’s onboarding portal carries the same legal effect as a handwritten signature.', 0]];
   var PAY = [['Documents to follow: ', 1], ['the Subcontractor may supply any item marked “To follow” after signing. No payment will be released until every outstanding document has been received and verified by BBFM. Right to Work and insurance must be supplied before first attendance.', 0]];
 
@@ -174,15 +174,15 @@ var BBFMPack = (function () {
     if (disc) drawRuns(p1, dl, M + 12, y + 25, 7.2, 9.2, INK);
     y += ch + 6;
     // evidence
-    var docs = d.docs, eh = 18 + Math.ceil(docs.length / 3) * 27 + 3;
+    var docs = d.docs, ecols = docs.length > 6 ? 4 : 3, erow = ecols === 4 ? 34 : 27, eh = 18 + Math.ceil(docs.length / ecols) * erow + 3;
     rrect(p1, M, y, CW, eh, 4, { fill: NAVY });
     text(p1, 'MANDATORY SUPPORTING EVIDENCE — STATUS AT SIGNING', M + 11, y + 13, 6.8, B, GOLD);
-    var ew = (CW - 22) / 3;
+    var ew = (CW - 22) / ecols;
     docs.forEach(function (dc, k) {
-      var ex = M + 11 + (k % 3) * ew, et = y + 20 + Math.floor(k / 3) * 27;
+      var ex = M + 11 + (k % ecols) * ew, et = y + 20 + Math.floor(k / ecols) * erow;
       var got = dc.status === 'upload';
       box(p1, ex, et, 8, got, got ? GOLD : [0.62, 0.66, 0.78], NAVY);
-      var tl = wrapRuns([[dc.pdfTitle || dc.title, 0]], 6.9, ew - 16).slice(0, 2);
+      var tl = wrapRuns([[dc.pdfTitle || dc.title, 0]], 6.9, ew - 16).slice(0, ecols === 4 ? 3 : 2);
       drawRuns(p1, tl, ex + 12, et + 6.6, 6.9, 8, [0.93, 0.94, 0.97]);
       var st = got ? 'RECEIVED' : dc.status === 'na' ? 'NOT APPLICABLE' : 'TO FOLLOW';
       text(p1, st, ex + 12, et + 6.6 + tl.length * 8 + 0.6, 5.6, B, got ? GOLD : [0.62, 0.66, 0.78]);

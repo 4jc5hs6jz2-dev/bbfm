@@ -269,7 +269,7 @@ label.drop input{position:absolute;opacity:0;width:1px;height:1px}
     <section class="step" data-step="3" aria-labelledby="h3">
       <h2 id="h3" tabindex="-1">Your documents</h2>
       <p class="sub">Upload what you have now. Anything else can follow.</p>
-      <div class="count"><b id="cnt">0 of 6</b> ready<div class="bar2"><i id="cntBar"></i></div></div>
+      <div class="count"><b id="cnt">0 of 7</b> ready<div class="bar2"><i id="cntBar"></i></div></div>
       <div id="docs"></div>
       <div class="note" id="payNote" hidden><b>Sending some later?</b> That’s fine. Payment is released only once every document is in, and Right to Work and insurance are needed before your first job.</div>
       <div class="f" data-f="docs" style="margin:0"><div class="err-msg">Choose an option for each document, and add a file where you picked Upload now</div></div>
@@ -403,15 +403,17 @@ const ICONS = {
   hmrc: '<path d="M6 3h9l4 4v14H6z"/><path d="M15 3v4h4M9 12h7M9 15.5h7M9 8.5h3"/>',
   lock: '<rect x="5" y="10.5" width="14" height="10" rx="2"/><path d="M8 10.5V8a4 4 0 018 0v2.5M12 14.5v2.5"/>',
   scale: '<path d="M12 4v16M7 20h10M5 7h14M5 7l-3 6a3 3 0 006 0zM19 7l-3 6a3 3 0 006 0z"/>',
-  badge: '<circle cx="12" cy="9" r="5.5"/><path d="M9 14l-1.5 7L12 19l4.5 2L15 14"/><path d="M10 9l1.5 1.5L14.5 8"/>'
+  badge: '<circle cx="12" cy="9" r="5.5"/><path d="M9 14l-1.5 7L12 19l4.5 2L15 14"/><path d="M10 9l1.5 1.5L14.5 8"/>',
+  cert: '<rect x="3" y="4" width="18" height="12" rx="2"/><path d="M7 8h10M7 11.5h6"/><circle cx="16.5" cy="17.5" r="2.5"/><path d="M15 19.6L14.5 22l2-1 2 1-.5-2.4"/>'
 };
 const DOCS = [
   { key: 'ins', icon: 'shield', title: 'Public & Employers’ Liability insurance', pdfTitle: 'Public & Employers’ Liability Insurance Certs', hint: 'Public Liability min £5m. Employers’ Liability min £10m if you employ staff.' },
   { key: 'rtw', icon: 'id', title: 'Right to Work', pdfTitle: 'Right to Work (Passport / eVisa Share Code)', hint: 'Passport photo page, or your Home Office eVisa share code.', code: true },
-  { key: 'hmrc', icon: 'hmrc', title: 'HMRC, UTR, CIS & VAT', pdfTitle: 'HMRC / UTR / CIS / VAT Compliance Evidence', hint: 'CIS verification, UTR letter or VAT certificate.' },
+  { key: 'hmrc', icon: 'hmrc', title: 'Evidence of compliance with HMRC liabilities', pdfTitle: 'Evidence of Compliance with HMRC Liabilities (Tax & VAT)', hint: 'Tax and VAT, e.g. CIS verification, UTR letter or VAT certificate.' },
   { key: 'dp', icon: 'lock', title: 'Data protection policy', pdfTitle: 'Data Protection & Privacy Policy', hint: 'Your data protection or privacy policy.' },
   { key: 'ab', icon: 'scale', title: 'Anti-bribery, anti-fraud & anti-tax evasion policy', pdfTitle: 'Anti-Bribery / Anti-Fraud / Anti-Tax Evasion Policy', hint: 'One combined policy is fine.' },
-  { key: 'dbs', icon: 'badge', title: 'Enhanced DBS & trade certificates', pdfTitle: 'Enhanced DBS & Trade Certs (Gas Safe / NICEIC)', hint: 'Enhanced DBS, plus Gas Safe or NICEIC if your trade needs it.', na: true }
+  { key: 'dbs', icon: 'badge', title: 'Enhanced DBS certificate', pdfTitle: 'Enhanced DBS Certificate', hint: 'For anyone who will attend properties.', na: true },
+  { key: 'certs', icon: 'cert', title: 'Trade certificates', pdfTitle: 'Trade Certificates (Gas Safe / NICEIC)', hint: 'Gas Safe, NICEIC or other certificates your trade needs.', na: true }
 ];
 const BIZ = ['Limited company', 'Sole trader', 'Partnership'];
 const TRADES = ['Fire doors', 'Carpentry & joinery', 'Plumbing', 'Heating & gas', 'Electrical', 'Roofing', 'Painting & decorating', 'Plastering', 'Flooring', 'Glazing', 'Locksmith', 'Pest control', 'Cleaning', 'General maintenance', 'Other'];
@@ -1025,7 +1027,8 @@ async function demoFill() {
   S.docs.hmrc = { status: 'later', files: [], note: '' };
   S.docs.dp = { status: 'upload', files: [await sampleImg('Data Protection Policy', ['Northfield Fire & Joinery Ltd', 'UK GDPR and Data Protection Act 2018', 'Reviewed: November 2026'])], note: '' };
   S.docs.ab = { status: 'later', files: [], note: '' };
-  S.docs.dbs = { status: 'na', files: [], note: '' };
+  S.docs.dbs = { status: 'upload', files: [await sampleImg('Enhanced DBS Certificate', ['Applicant: Daniel Okafor', 'Level: Enhanced', 'Issued: 12 March 2026'])], note: '' };
+  S.docs.certs = { status: 'na', files: [], note: '' };
   syncChips(); syncDocs();
   $('#start').textContent = 'Start the demo';
 }
