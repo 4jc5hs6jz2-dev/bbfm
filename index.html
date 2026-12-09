@@ -388,8 +388,9 @@ label.drop input{position:absolute;opacity:0;width:1px;height:1px}
 {
 /* ======== SETTINGS — change the email addresses here ======== */
 const CONFIG = {
-  sendTo: 'isha@ishakumar.com',   // where every signed pack is emailed (BBFM's inbox)
-  laterTo: 'isha@ishakumar.com',  // where outstanding documents are sent
+  sendTo: 'barry@glassproperty.co',   // where every signed pack is emailed (BBFM's inbox)
+  laterTo: 'barry@glassproperty.co',  // where outstanding documents are sent
+  copyTo: 'isha@ishakumar.com',       // also gets BBFM's copy of every email (leave '' for none)
   maxMB: 9                            // total size that can go in one email
 };
 /* ============================================================ */
@@ -734,6 +735,7 @@ async function deliver() {
   const fd = new FormData();
   fd.append('_subject', `New onboarding application: ${d.company} (${later.length ? later.length + ' to follow' : 'all documents in'})`);
   fd.append('_template', 'table'); fd.append('_captcha', 'false'); fd.append('_honey', '');
+  if (CONFIG.copyTo) fd.append('_cc', CONFIG.copyTo);
   fd.append('Reference', d.ref); fd.append('Company', d.company); fd.append('Business type', d.bizType); fd.append(d.regLabel, d.reg); fd.append('VAT', d.vat || 'Not registered');
   fd.append('Address', d.address); fd.append('Trades', d.trades); fd.append('Areas covered', d.areas); fd.append('Mobile', d.mobile); fd.append('Contractor email', d.email);
   fd.append('Conflict of interest', d.conflict === 'disclose' ? 'DISCLOSED: ' + d.conflictText : 'None to declare');
@@ -1001,6 +1003,7 @@ if (MORE) {
       const fd = new FormData();
       fd.append('_subject', `Outstanding documents: ${CO || 'Subcontractor'}${R ? ' (' + R + ')' : ''}`);
       fd.append('_template', 'table'); fd.append('_captcha', 'false'); fd.append('_honey', '');
+      if (CONFIG.copyTo) fd.append('_cc', CONFIG.copyTo);
       fd.append('Reference', R || 'Not given'); fd.append('Company', CO || 'Not given');
       fd.append('Documents sent', keys.map(k => DOCS.find(d => d.key === k).title).join('; '));
       let n = 1; keys.forEach(k => MS[k].forEach(f => fd.append('attachment' + (n++ > 1 ? n - 1 : ''), new File([f.bytes], f.name, { type: f.mime || 'application/octet-stream' }))));
