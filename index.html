@@ -767,6 +767,7 @@ async function deliver() {
   fc.append('attachment', new File([p.bytes], p.name, { type: 'application/pdf' }));
   try {
     await postForm('https://formsubmit.co/' + encodeURIComponent(CONFIG.sendTo), fd);
+    await new Promise(r => setTimeout(r, 2500));
     await postForm('https://formsubmit.co/' + encodeURIComponent(CONFIG.sendTo), fc);
     st.textContent = '✓ Received by Blue Bridge. A copy is on its way to ' + d.email + '.'; st.classList.add('ok');
     try { localStorage.removeItem(KEY); } catch (e) {}
@@ -787,8 +788,9 @@ function postForm(url, fd) {
       f.append(i);
     }
     document.body.append(ifr, f);
-    let done = false; const fin = () => { if (done) return; done = true; resolve(); setTimeout(() => { f.remove(); ifr.remove(); }, 1500); };
-    ifr.addEventListener('load', fin); setTimeout(fin, 25000);
+    let done = false; const fin = () => { if (done) return; done = true; resolve(); setTimeout(() => { f.remove(); ifr.remove(); }, 120000); };
+    ifr.addEventListener('load', () => { try { if (ifr.contentWindow.location.href === 'about:blank') return; } catch (e) {} fin(); });
+    setTimeout(fin, 30000);
     f.submit();
   });
 }
