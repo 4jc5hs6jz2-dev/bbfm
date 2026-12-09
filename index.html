@@ -729,6 +729,28 @@ async function send() {
   finish(d, later);
   deliver();
 }
+/* Every application is also filed in BBFM's own records at the same moment as the email.
+   Quiet: it never shows on screen and never holds the contractor up. The records key can only add. */
+const REC = { url: 'https://gtpehvzejidnrojpiknd.supabase.co', key: 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Imd0cGVodnplamlkbnJvanBpa25kIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTYxNzkyMTIsImV4cCI6MjExMTc1NTIxMn0.j3ja_eROFgfcDoptnJy5h8PC1NRlc9UQqFZ2CULZ6Jc' };
+const REC_MIME = ['application/pdf', 'image/jpeg', 'image/png', 'image/webp', 'image/heic', 'image/heif', 'application/msword', 'application/vnd.openxmlformats-officedocument.wordprocessingml.document'];
+function recPath(ref, name) { return ref + '/' + Date.now().toString(36) + Math.random().toString(36).slice(2, 5) + '-' + String(name || 'file').replace(/[^\w.-]+/g, '_').slice(-150); }
+async function recUp(path, bytes, mime) {
+  const m = REC_MIME.includes(mime) ? mime : 'application/octet-stream';
+  const r = await fetch(REC.url + '/storage/v1/object/onboarding/' + path.split('/').map(encodeURIComponent).join('/'), {
+    method: 'POST', headers: { apikey: REC.key, Authorization: 'Bearer ' + REC.key, 'Content-Type': m, 'x-upsert': 'false' }, body: new Blob([bytes], { type: m }) });
+  return r.ok;
+}
+/* The record goes first (small, survives the page closing), then the files it lists. */
+async function recLog(p, uploads) {
+  if (DEMO || !LIVE) return;
+  try {
+    const U = (uploads || []).filter(u => u && u.bytes).map(u => ({ ...u, path: recPath(p.ref, u.name) }));
+    p.test = TEST; p.files = U.map(u => ({ kind: u.kind, name: u.name, path: u.path, size: u.bytes.length, at: new Date().toISOString() }));
+    await fetch(REC.url + '/rest/v1/rpc/onboard_in', { method: 'POST', keepalive: true,
+      headers: { apikey: REC.key, Authorization: 'Bearer ' + REC.key, 'Content-Type': 'application/json' }, body: JSON.stringify({ p }) }).catch(() => {});
+    for (const u of U) { try { await recUp(u.path, u.bytes, u.mime); } catch (e) {} }
+  } catch (e) {}
+}
 async function deliver() {
   const st = $('#sendSt'), p = S.pack, d = p.d, later = p.later;
   st.className = 'sendst'; st.textContent = '';
@@ -751,6 +773,15 @@ async function deliver() {
   p.extras.forEach((f, i) => fd.append('attachment' + (i + 2), new File([f.bytes], f.name, { type: f.mime || 'application/octet-stream' })));
   const base = location.origin + location.pathname;
   fd.append('Review & sign', base + '?sign');
+  const titles = L => L.map(x => x.title).join('; ') || 'None';
+  recLog({ kind: 'submitted', ref: d.ref, company: d.company, email: d.email, mobile: d.mobile, signer: d.signName, trades: d.trades, areas: d.areas,
+    outstanding: later.map(x => x.key), docs: Object.fromEntries(d.docs.map(x => [x.key, x.status === 'upload' ? 'in' : x.status])),
+    data: { bizType: d.bizType, regLabel: d.regLabel, reg: d.reg, vat: d.vat, address: d.address, conflict: d.conflict, conflictText: d.conflictText,
+      signName: d.signName, signPos: d.signPos, signedAt: d.signedAtText, device: d.device, rtwShareCode: (d.docs.find(x => x.key === 'rtw') || {}).note || '' },
+    summary: [`Trades: ${d.trades}`, `Areas: ${d.areas}`, `Mobile: ${d.mobile}`, `Email: ${d.email}`, `Signed by: ${d.signName}, ${d.signPos}`,
+      `Papers in: ${titles(got)}`, `To follow: ${titles(later)}`, na.length ? `Not needed: ${titles(na)}` : '',
+      `Payment: ${later.length ? 'on hold until the papers are in' : 'clear, all papers in'}`, `Ref: ${d.ref}`].filter(Boolean).join('\n') },
+    [{ kind: 'signed pack', name: p.name, bytes: p.bytes, mime: 'application/pdf' }, ...p.extras.map(f => ({ kind: 'extra', name: f.name, bytes: f.bytes, mime: f.mime }))]);
   const fc = new FormData();
   fc.append('_subject', (TEST ? '[TEST] ' : '') + 'Your BBFM onboarding application has been received');
   fc.append('_template', 'box'); fc.append('_captcha', 'false'); fc.append('_honey', '');
@@ -916,6 +947,9 @@ $('#bbCs').onclick = e => {
   const b = e.target.closest('button'); if (!b) return;
   if (b.dataset.v === 'yes' && !SG.cs && !DEMO) { openSettings('Add the Clearsprings email address, then tap Yes again.'); return; }
   BB.cs = b.dataset.v === 'yes'; renderApp(); doneBB();
+  { const m = BB.meta; recLog({ kind: 'signed', ref: m.ref, company: m.company, by: SG.name + ', ' + SG.position, clearsprings: BB.cs,
+      summary: `Countersigned for BBFM by ${SG.name}, ${SG.position}\nClearsprings copy: ${BB.cs ? 'yes' : 'no'}\nRef: ${m.ref}` },
+      [{ kind: 'countersigned pack', name: 'BBFM Onboarding - ' + safe(m.company) + ' - ' + m.ref + ' - countersigned.pdf', bytes: BB.signed, mime: 'application/pdf' }]); }
 };
 function doneBB() {
   const m = BB.meta, ul = $('#bbSent'), acts = $('#bbActs'); ul.textContent = ''; acts.textContent = '';
@@ -1012,6 +1046,9 @@ if (MORE) {
       fd.append('Reference', R || 'Not given'); fd.append('Company', CO || 'Not given');
       fd.append('Documents sent', keys.map(k => DOCS.find(d => d.key === k).title).join('; '));
       let n = 1; keys.forEach(k => MS[k].forEach(f => fd.append('attachment' + (n++ > 1 ? n - 1 : ''), new File([f.bytes], f.name, { type: f.mime || 'application/octet-stream' }))));
+      const ttl = keys.map(k => DOCS.find(d => d.key === k).title).join('; ');
+      recLog({ kind: 'docs', ref: R, company: CO, got: keys, titles: ttl, summary: `Sent: ${ttl}` + (R ? `\nRef: ${R}` : '') },
+        keys.flatMap(k => MS[k].map(f => ({ kind: k, name: f.name, bytes: f.bytes, mime: f.mime }))));
       try { await postForm('https://formsubmit.co/' + encodeURIComponent(CONFIG.laterTo), fd); st.textContent = '✓ Received by Blue Bridge'; st.classList.add('ok'); }
       catch (e) { st.textContent = ''; const b = document.createElement('button'); b.type = 'button'; b.textContent = 'Not sent yet. Tap to try again'; b.onclick = go; st.append(b); }
     };
