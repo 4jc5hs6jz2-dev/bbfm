@@ -761,13 +761,31 @@ async function deliver() {
   fc.append('From', 'Blue Bridge Facility Management · 020 8800 5111 · www.bbfm.co.uk');
   fc.append('attachment', new File([p.bytes], p.name, { type: 'application/pdf' }));
   try {
-    await fetch('https://formsubmit.co/' + encodeURIComponent(CONFIG.sendTo), { method: 'POST', body: fd, mode: 'no-cors' });
-    await fetch('https://formsubmit.co/' + encodeURIComponent(CONFIG.sendTo), { method: 'POST', body: fc, mode: 'no-cors' });
+    await postForm('https://formsubmit.co/' + encodeURIComponent(CONFIG.sendTo), fd);
+    await postForm('https://formsubmit.co/' + encodeURIComponent(CONFIG.sendTo), fc);
     st.textContent = '✓ Received by Blue Bridge. A copy is on its way to ' + d.email + '.'; st.classList.add('ok');
     try { localStorage.removeItem(KEY); } catch (e) {}
   } catch (e) {
     st.textContent = ''; const b = document.createElement('button'); b.type = 'button'; b.textContent = 'Not sent yet. Tap to try again'; b.onclick = deliver; st.append(b);
   }
+}
+/* Sends like a normal web form (into a hidden frame) so the email service keeps the attachments. */
+function postForm(url, fd) {
+  return new Promise(resolve => {
+    const name = 'fs' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
+    const ifr = document.createElement('iframe'); ifr.name = name; ifr.title = 'sending'; ifr.style.cssText = 'position:absolute;width:1px;height:1px;border:0;left:-9999px';
+    const f = document.createElement('form'); f.method = 'POST'; f.action = url; f.enctype = 'multipart/form-data'; f.target = name; f.style.display = 'none';
+    for (const [k, v] of fd.entries()) {
+      const i = document.createElement('input'); i.name = k;
+      if (v instanceof File) { i.type = 'file'; const dt = new DataTransfer(); dt.items.add(v); i.files = dt.files; }
+      else { i.type = 'hidden'; i.value = v; }
+      f.append(i);
+    }
+    document.body.append(ifr, f);
+    let done = false; const fin = () => { if (done) return; done = true; resolve(); setTimeout(() => { f.remove(); ifr.remove(); }, 1500); };
+    ifr.addEventListener('load', fin); setTimeout(fin, 25000);
+    f.submit();
+  });
 }
 function dlBytes(bytes, name) { const u = URL.createObjectURL(new Blob([bytes], { type: 'application/pdf' })); const a = document.createElement('a'); a.href = u; a.download = name; document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(u), 8000); }
 function viewBytes(bytes) { const u = URL.createObjectURL(new Blob([bytes], { type: 'application/pdf' })); const a = document.createElement('a'); a.href = u; a.target = '_blank'; a.rel = 'noopener'; document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(u), 120000); }
@@ -986,7 +1004,7 @@ if (MORE) {
       fd.append('Reference', R || 'Not given'); fd.append('Company', CO || 'Not given');
       fd.append('Documents sent', keys.map(k => DOCS.find(d => d.key === k).title).join('; '));
       let n = 1; keys.forEach(k => MS[k].forEach(f => fd.append('attachment' + (n++ > 1 ? n - 1 : ''), new File([f.bytes], f.name, { type: f.mime || 'application/octet-stream' }))));
-      try { await fetch('https://formsubmit.co/' + encodeURIComponent(CONFIG.laterTo), { method: 'POST', body: fd, mode: 'no-cors' }); st.textContent = '✓ Received by Blue Bridge'; st.classList.add('ok'); }
+      try { await postForm('https://formsubmit.co/' + encodeURIComponent(CONFIG.laterTo), fd); st.textContent = '✓ Received by Blue Bridge'; st.classList.add('ok'); }
       catch (e) { st.textContent = ''; const b = document.createElement('button'); b.type = 'button'; b.textContent = 'Not sent yet. Tap to try again'; b.onclick = go; st.append(b); }
     };
     go();
