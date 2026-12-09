@@ -751,6 +751,30 @@ async function recLog(p, uploads) {
     for (const u of U) { try { await recUp(u.path, u.bytes, u.mime); } catch (e) {} }
   } catch (e) {}
 }
+/* Onboarding's own home: keeps each application and emails it from BBFM's own mailbox.
+   If it can't (not connected yet, or down), the page falls back to the email relay below. */
+const HOME = { url: 'https://kfdhxlwsjbbfmozewmkv.supabase.co', key: 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImtmZGh4bHdzamJiZm1vemV3bWt2Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTY4MzY5MzQsImV4cCI6MjExMjQxMjkzNH0.bJZR7O9iHA2t31g6zDGM2GiCQhbklrtIB3kRbftAqG8' };
+const HOME_ON = /^https:\/\//.test(HOME.url);
+async function homeUp(ref, list) {
+  const out = [];
+  for (const u of list) {
+    if (!u || !u.bytes) continue;
+    const m = REC_MIME.includes(u.mime) ? u.mime : 'application/octet-stream';
+    const path = ref + '/' + Date.now().toString(36) + Math.random().toString(36).slice(2, 5) + '-' + String(u.name || 'file').replace(/[^\w.-]+/g, '_').slice(-150);
+    const r = await fetch(HOME.url + '/storage/v1/object/files/' + path.split('/').map(encodeURIComponent).join('/'), {
+      method: 'POST', headers: { apikey: HOME.key, Authorization: 'Bearer ' + HOME.key, 'Content-Type': m, 'x-upsert': 'false' }, body: new Blob([u.bytes], { type: m }) });
+    if (r.ok) out.push({ kind: u.kind, name: u.name, path, mime: m, size: u.bytes.length });
+  }
+  return out;
+}
+async function homeCall(body) {
+  const ac = new AbortController(), t = setTimeout(() => ac.abort(), 120000);
+  try {
+    const r = await fetch(HOME.url + '/functions/v1/onboard', { method: 'POST', signal: ac.signal,
+      headers: { apikey: HOME.key, Authorization: 'Bearer ' + HOME.key, 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
+    return r.ok ? await r.json() : null;
+  } catch (e) { return null; } finally { clearTimeout(t); }
+}
 async function deliver() {
   const st = $('#sendSt'), p = S.pack, d = p.d, later = p.later;
   st.className = 'sendst'; st.textContent = '';
@@ -796,10 +820,21 @@ async function deliver() {
   }
   fc.append('From', 'Blue Bridge Facility Management · 020 8800 5111 · www.bbfm.co.uk');
   fc.append('attachment', new File([p.bytes], p.name, { type: 'application/pdf' }));
+  let home = null;
+  if (HOME_ON) {
+    try {
+      const files = await homeUp(d.ref, [{ kind: 'pack', name: p.name, bytes: p.bytes, mime: 'application/pdf' }, ...p.extras.map(f => ({ kind: 'extra', name: f.name, bytes: f.bytes, mime: f.mime }))]);
+      home = await homeCall({ action: 'submit', test: TEST, rec: { ref: d.ref, company: d.company, email: d.email, signer: d.signName, mobile: d.mobile,
+        outstanding: later.map(x => x.key), outstandingTitles: later.map(x => x.title), files,
+        data: { bizType: d.bizType, regLabel: d.regLabel, reg: d.reg, vat: d.vat, address: d.address, trades: d.trades, areas: d.areas, conflict: d.conflict,
+          conflictText: d.conflictText, signPos: d.signPos, signedAt: d.signedAtText, device: d.device, rtwShareCode: (d.docs.find(x => x.key === 'rtw') || {}).note || '',
+          received: got.map(x => x.title), na: na.map(x => x.title) } } });
+    } catch (e) { home = null; }
+  }
+  const sent = k => !!home && home[k] === 'sent';
   try {
-    await postForm('https://formsubmit.co/' + encodeURIComponent(CONFIG.sendTo), fd);
-    await new Promise(r => setTimeout(r, 2500));
-    await postForm('https://formsubmit.co/' + encodeURIComponent(CONFIG.sendTo), fc);
+    if (!sent('bbfm')) await postForm('https://formsubmit.co/' + encodeURIComponent(CONFIG.sendTo), fd);
+    if (!sent('contractor')) { await new Promise(r => setTimeout(r, 2500)); await postForm('https://formsubmit.co/' + encodeURIComponent(CONFIG.sendTo), fc); }
     st.textContent = '✓ Received by Blue Bridge. A copy is on its way to ' + d.email + '.'; st.classList.add('ok');
     try { localStorage.removeItem(KEY); } catch (e) {}
   } catch (e) {
@@ -1049,7 +1084,14 @@ if (MORE) {
       const ttl = keys.map(k => DOCS.find(d => d.key === k).title).join('; ');
       recLog({ kind: 'docs', ref: R, company: CO, got: keys, titles: ttl, summary: `Sent: ${ttl}` + (R ? `\nRef: ${R}` : '') },
         keys.flatMap(k => MS[k].map(f => ({ kind: k, name: f.name, bytes: f.bytes, mime: f.mime }))));
-      try { await postForm('https://formsubmit.co/' + encodeURIComponent(CONFIG.laterTo), fd); st.textContent = '✓ Received by Blue Bridge'; st.classList.add('ok'); }
+      let home = null;
+      if (HOME_ON && R) {
+        try {
+          const files = await homeUp(R, keys.flatMap(k => MS[k].map(f => ({ kind: k, name: f.name, bytes: f.bytes, mime: f.mime }))));
+          home = await homeCall({ action: 'docs', ref: R, company: CO, keys, titles: ttl, files });
+        } catch (e) { home = null; }
+      }
+      try { if (!(home && home.bbfm === 'sent')) await postForm('https://formsubmit.co/' + encodeURIComponent(CONFIG.laterTo), fd); st.textContent = '✓ Received by Blue Bridge'; st.classList.add('ok'); }
       catch (e) { st.textContent = ''; const b = document.createElement('button'); b.type = 'button'; b.textContent = 'Not sent yet. Tap to try again'; b.onclick = go; st.append(b); }
     };
     go();
