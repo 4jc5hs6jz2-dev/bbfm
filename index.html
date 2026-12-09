@@ -396,6 +396,8 @@ const CONFIG = {
 /* ============================================================ */
 const LIVE = /(\.github\.io|bbfm\.co\.uk|aicortex\.co\.uk|tenpercenthuman\.com)$/i.test(location.hostname);
 const DEMO = /[?&]demo\b/i.test(location.search) || /^#demo$/i.test(location.hash);
+const TEST = !DEMO && /[?&]test\b/i.test(location.search);
+const FILL = DEMO || TEST;
 const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
 const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const ICONS = {
@@ -446,6 +448,7 @@ $('#docs').innerHTML = DOCS.map(d => `
   </div>`).join('');
 $$('[data-to]').forEach(e => e.textContent = CONFIG.sendTo);
 if (!LIVE) $('#pv').hidden = false;
+if (TEST) { const pv = $('#pv'); pv.hidden = false; pv.textContent = 'Test: everything is filled in. Tap Continue, then Sign & send. It sends a real test to ' + CONFIG.sendTo + '.'; }
 if (DEMO) { const pv = $('#pv'); pv.hidden = false; pv.textContent = /[?&](sign|docs)\b/i.test(location.search) ? 'Demo: nothing is sent or saved.' : 'Demo: a sample contractor is filled in. Tap Continue on each step. Nothing is sent.'; }
 const today = new Date();
 const dateLong = today.toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'Europe/London' });
@@ -453,7 +456,7 @@ $('#sigDate').textContent = dateLong;
 
 /* ---------- draft save / restore ---------- */
 function save() {
-  if (DEMO) return;
+  if (FILL) return;
   try {
     const o = { bizType: S.bizType, trades: S.trades, conflict: S.conflict, agree: $('#agree').checked, docs: {} };
     TEXT_IDS.forEach(id => o[id] = $('#' + id).value);
@@ -470,7 +473,7 @@ function restore() {
   DOCS.forEach(d => { const x = o.docs && o.docs[d.key]; if (x) { S.docs[d.key].status = ['upload', 'later', 'na'].includes(x.status) ? x.status : ''; S.docs[d.key].note = x.note || ''; } });
   return true;
 }
-const had = DEMO ? false : restore();
+const had = FILL ? false : restore();
 if (had) $('#start').textContent = 'Continue where you left off';
 
 /* ---------- small UI sync ---------- */
@@ -646,7 +649,7 @@ function show(n, backwards) {
     $('#next').textContent = n === 4 ? 'Sign & send' : 'Continue';
     $('#back').textContent = 'Back';
     if (n === 4) buildSummary();
-    if (n === 4) requestAnimationFrame(() => { sizePad(); if (DEMO && !S.ink) demoSig(); });
+    if (n === 4) requestAnimationFrame(() => { sizePad(); if (FILL && !S.ink) demoSig(); });
   }
   window.scrollTo(0, 0);
   const h = n >= 1 && n <= 4 ? $('#h' + n) : null; if (h) h.focus({ preventScroll: true });
@@ -733,7 +736,7 @@ async function deliver() {
   st.textContent = 'Sending to Blue Bridge… please keep this page open.';
   const got = d.docs.filter(x => x.status === 'upload'), na = d.docs.filter(x => x.status === 'na');
   const fd = new FormData();
-  fd.append('_subject', `New onboarding application: ${d.company} (${later.length ? later.length + ' to follow' : 'all documents in'})`);
+  fd.append('_subject', (TEST ? '[TEST] ' : '') + `New onboarding application: ${d.company} (${later.length ? later.length + ' to follow' : 'all documents in'})`);
   fd.append('_template', 'table'); fd.append('_captcha', 'false'); fd.append('_honey', '');
   if (CONFIG.copyTo) fd.append('_cc', CONFIG.copyTo);
   fd.append('Reference', d.ref); fd.append('Company', d.company); fd.append('Business type', d.bizType); fd.append(d.regLabel, d.reg); fd.append('VAT', d.vat || 'Not registered');
@@ -749,7 +752,7 @@ async function deliver() {
   const base = location.origin + location.pathname;
   fd.append('Review & sign', base + '?sign');
   const fc = new FormData();
-  fc.append('_subject', 'Your BBFM onboarding application has been received');
+  fc.append('_subject', (TEST ? '[TEST] ' : '') + 'Your BBFM onboarding application has been received');
   fc.append('_template', 'box'); fc.append('_captcha', 'false'); fc.append('_honey', '');
   if (d.email.toLowerCase() !== CONFIG.sendTo.toLowerCase()) fc.append('_cc', d.email);
   fc.append('Dear', d.signName);
@@ -1039,7 +1042,7 @@ function demoSig() {
   S.ink = true; $('#sigPh').hidden = true;
 }
 async function demoFill() {
-  const v = { company: 'Northfield Fire & Joinery Ltd', reg: '14872210', vat: 'GB 392 1180 44', address: 'Unit 4, Brookside Trading Estate, Crawley RH10 9QA', areas: 'London, South East, Sussex', mobile: '07700 900412', email: 'daniel@northfieldjoinery.co.uk', signName: 'Daniel Okafor', signPos: 'Director' };
+  const v = { company: 'Northfield Fire & Joinery Ltd', reg: '14872210', vat: 'GB 392 1180 44', address: 'Unit 4, Brookside Trading Estate, Crawley RH10 9QA', areas: 'London, South East, Sussex', mobile: '07700 900412', email: TEST ? 'barry@glassproperty.co' : 'daniel@northfieldjoinery.co.uk', signName: 'Daniel Okafor', signPos: 'Director' };
   Object.keys(v).forEach(k => $('#' + k).value = v[k]);
   S.bizType = 'Limited company'; S.trades = ['Fire doors', 'Carpentry & joinery']; S.conflict = 'none';
   $('#agree').checked = true; $('#declare').checked = true;
@@ -1051,9 +1054,9 @@ async function demoFill() {
   S.docs.dbs = { status: 'upload', files: [await sampleImg('Enhanced DBS Certificate', ['Applicant: Daniel Okafor', 'Level: Enhanced', 'Issued: 12 March 2026'])], note: '' };
   S.docs.certs = { status: 'na', files: [], note: '' };
   syncChips(); syncDocs();
-  $('#start').textContent = 'Start the demo';
+  $('#start').textContent = TEST ? 'Start the test' : 'Start the demo';
 }
-if (DEMO) demoFill();
+if (FILL) demoFill();
 syncChips();
 }
 </script>
